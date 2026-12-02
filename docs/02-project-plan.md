@@ -1,40 +1,124 @@
-# Project Plan
-<!-- Fill with /project-plan. Due Mon Nov 30. -->
+# Project Plan — Java Nook
+<!-- Filled with /project-plan on Wed Dec 2 (due Mon Nov 30, submitted late). Rule details and reasons: docs/decisions.md. -->
 
 ## Requirements → features
-<!-- Every official requirement must map to at least one feature. -->
 | Requirement (official) | Feature(s) | Priority |
 |---|---|---|
-| | | Must |
+| Configure menu items, prices, sizes, paid add-ons, availability | F1 Menu setup (Staff tab) | Must |
+| Build an order with multiple lines + quantities, edit before submit | F2 Order builder (Customer tab) | Must |
+| Calculate line prices and total from chosen options | F2 live prices, F3 price rules | Must |
+| Reject invalid combinations, nonpositive quantities, unavailable items | F4 Validation | Must |
+| Submitted order can't be edited or submitted again | F5 Submit order | Must |
+| Later menu-price changes don't change a submitted order's prices | F5 agreed prices | Must |
+| Move orders submitted → preparing → ready with documented rules | F6 Order queue | Must |
+| Find an order by number, filter queue by status | F6 find + filter | Must |
+| View a receipt | F7 Receipt | Must |
+| Sales summary: completed count + sales total, ready orders, each once | F8 Sales summary | Must |
+| Save and reopen menu, orders, selections, agreed prices, statuses | F9 Save/load + sample data | Must |
+| Data in classes/objects + `ArrayList`s, kept consistent | `Shop` manager class owns the lists (all features) | Must |
+| Reject bad input with clear messages | F4 messages shown in pop-up dialogs | Must |
 
 ## Rules I decided
-<!-- The exact rules the requirements leave open. Example: "Win = 3 pts, draw = 1, loss = 0". -->
--
+- **Size sets (D10):** each menu item uses one size set. Base price = its first size.
+  | Size set | Sizes and upcharge | Used by |
+  |---|---|---|
+  | Cat | Meow +$0, Meowtastic +$0.50, Meowgantic +$1.00 | Coffee, Energy & Refreshers, Holiday Hot Cocoa |
+  | Boba | Meow Pop +$0, Meow BOOM! +$1.00 | Boba |
+  | Bowl | Small +$0, Medium +$1, Large +$2, Family +$4 | Fruit Bowls |
+  | None | one size, base price | Bakery, Hot Chocolate Bomb |
+- **Line price (D4):** (base price + size upcharge + add-on prices) × quantity. Add-ons have one flat price.
+  Example: 2 Meowgantic lattes ($4.00) with oat milk ($0.75) = (4.00 + 1.00 + 0.75) × 2 = **$11.50**.
+- **Invalid combination (D3, D10):** the size must be in the item's size set. Each menu item lists its allowed
+  add-ons; a not-allowed add-on is rejected, and so is the same add-on twice on one line. Bakery items allow no add-ons.
+- **Build your boba (D12):** pick a boba base + size + any popping boba flavors ($0.75 each).
+  Holiday Hot Cocoa toppings are add-ons at $0.50 each.
+- **Holiday menu (D11):** Holiday items are normal items; staff mark them available in Nov and unavailable in Feb.
+- **Statuses (D5):** DRAFT → SUBMITTED → PREPARING → READY. One step forward at a time. No skipping, no going
+  back, no cancel. Only a DRAFT can be edited or submitted.
+- **Order numbers (D6):** given at submit, start at 1001, go up by one, never reused (even after reopen).
+- **Agreed prices (D7):** drafts show current menu prices. At submit, prices are copied and locked. Submit is
+  rejected if any line's item is unavailable.
+- **No deleting menu items (D8):** staff mark items unavailable instead.
+- **Limits:** quantity 1–20. Base and add-on prices more than $0 and at most $50. Menu item and add-on names
+  must be filled in and unique, ignoring capitals. An order with no lines can't be submitted.
+- **Sales summary:** counts only READY orders. Total = sum of their agreed order totals, each order once.
+- **Saving:** the app loads `data/` at startup. It saves when you click **Save** and when you close the window.
+
+## Starting menu (goes in the sample data file)
+<!-- Names picked by Claude at Jasper's request. Holiday Hot Cocoa $3.50 confirmed by Jasper. -->
+| Section | Items (base price) | Size set | Allowed add-ons |
+|---|---|---|---|
+| Coffee | Latte $4.00, Cappuccino $4.00, Mocha $4.50, Americano $3.00 | Cat | Oat Milk $0.75, Extra Shot $1.00, Vanilla Syrup $0.50 |
+| Energy & Refreshers | Berry Blast Energy, Citrus Zing Energy, Strawberry Lemonade Refresher, Mango Dragonfruit Refresher (all $6.99) | Cat | none |
+| Bakery | Cinnamon Swirl Muffin $3.50, Blueberry Muffin $3.50, Banana Muffin $3.50, Muffin Top $1.50, Mini Cake $2.00, Cookie $1.00, Donut $2.00 | None | none |
+| Fruit Bowls | Mixed Fruit Bowl $3.00 ($3 / $4 / $5 / $7) | Bowl | none |
+| Boba | Classic Milk Tea, Taro Milk Tea, Brown Sugar Milk Tea, Matcha Milk Tea, Mango Green Tea (all $6.99) | Boba | Popping boba $0.75 each: Strawberry, Mango, Lychee, Passion Fruit, Blueberry |
+| Holiday (Nov–Feb) | Holiday Hot Cocoa $3.50 | Cat | Toppings $0.50 each: Marshmallows, Cinnamon, Candy Cane Stick, Chocolate Chips, Powdered Sugar |
+| Holiday (limited offer) | Hot Chocolate Bomb $10.99 | None | none |
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ]
+- [ ] **F1 Menu setup:** add menu item (name, base price, size set, available), add add-on (name, price),
+      choose allowed add-ons per item, change a price, mark available/unavailable
+- [ ] **F2 Order builder:** add a line (item, size, add-ons, quantity), edit a line, remove a line,
+      see line prices and order total update
+- [ ] **F3 Price rules:** size upcharge, add-ons, quantity, order total
+- [ ] **F4 Validation:** all the rules and limits above, each with a clear message
+- [ ] **F5 Submit order:** lock agreed prices, give a number, block edits and a second submit
+- [ ] **F6 Order queue:** list submitted orders, advance status one step, filter by status, find by number
+- [ ] **F7 Receipt:** order number, status, each line (item, size, add-ons, quantity, price), total
+- [ ] **F8 Sales summary:** READY order count and sales total
+- [ ] **F9 Save/load:** menu, add-ons, orders, lines, agreed prices, statuses, next order number,
+      plus a sample data file in `data/`
 ### Should (makes it good)
-- [ ]
+- [ ] Clear message if a save file is missing or a line is broken (start with what loaded, don't crash)
+- [ ] Queue shows the oldest orders first, so staff make them in order
+- [ ] Menu sections (D13): each item has a section, and the menu is grouped by it
 ### Could (stretch)
-- [ ]
+- [ ] Best-selling item in the sales summary (my proposal's stretch goal)
+- [ ] Staff can cancel a SUBMITTED order (cancelled orders don't count in sales)
 
 ## Build order
-<!-- Models + rules first, then UI wiring, then save/load, then polish. Fit to the calendar. -->
 | When | Build | Done? |
 |---|---|---|
-| by Mon Nov 30 | Plan, design, clickable HTML prototype | ☐ |
-| Nov 30 – Dec 2 | | ☐ |
-| Dec 2 – Dec 7 | | ☐ |
-| Dec 7 – Dec 9 | Bug fixes, write-up, slides, demo practice | ☐ |
+| by Mon Nov 30 (late, finishing Dec 2–3) | Plan, class design, clickable HTML prototype → tag `plan-design-prototype` | ☐ |
+| Thu Dec 3 – Fri Dec 4 | Model classes + rules + tests: menu items, add-ons, order lines, prices, validation, submit, statuses (F1–F6 model parts) | ☐ |
+| Sat Dec 5 | Swing window with two tabs: Customer order builder (F2), Staff menu setup (F1) | ☐ |
+| Sun Dec 6 | Staff queue + find/filter (F6), receipt (F7), sales summary (F8) | ☐ |
+| Mon Dec 7 (feature freeze) | Save/load + sample data (F9). Test from a fresh download of the repo | ☐ |
+| Tue Dec 8 – Wed Dec 9 (before class) | Bug fixes, concept map, write-up, slides, demo practice. Tag `final` | ☐ |
 
 ## Risks
 | Risk | What I'll do about it |
 |---|---|
-| | |
+| Already behind (plan was due Nov 30) | Musts only until Dec 7. Stretch goals only if everything else works |
+| Swing is new to me | Claude writes the UI code. I use `/explain-it` on each panel so I can answer Q&A |
+| Save/load bugs lose data | Write a save → load round-trip test. Keep the sample file in Git so it's easy to restore |
+| App doesn't run from a fresh download | Clone the repo into a new folder and run `bash run.sh` on Dec 7 |
+| Menu grew a lot (6 sections, 4 size sets) | Menu content lives in the sample data file, not in code. Only size sets are new code |
+| Running out of Claude usage | One feature per chat, `/checkpoint` + `/clear` after each one |
 
 ## Manual test checklist
-<!-- One or two per requirement. These become your demo steps and how the instructor tests. -->
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
-| 1 | | | ☐ |
+| 1 | Staff: add menu item "Chai", $3.50, has sizes, allow oat milk | Chai shows on the menu with oat milk allowed | ☐ |
+| 2 | Staff: add a menu item named "latte" when "Latte" exists | Error: name already used | ☐ |
+| 3 | Staff: add an add-on with price $0 or $60 | Error: price must be more than $0 and at most $50 | ☐ |
+| 4 | Customer: add 2 Meowgantic Lattes ($4.00) with oat milk ($0.75) | Line price $11.50, total $11.50 | ☐ |
+| 5 | Customer: add a second line, 1 Blueberry Muffin; then change the latte quantity to 1 | Total updates after each change | ☐ |
+| 6 | Customer: set quantity to 0, or to 21 | Error: quantity must be 1–20 | ☐ |
+| 7 | Customer: add Marshmallows to a Latte (not allowed) | Error: that add-on isn't allowed on this item | ☐ |
+| 8 | Customer: order a Banana Muffin in Meowgantic, or a Latte in Meow BOOM! | Error: that size isn't offered for this item | ☐ |
+| 8b | Customer: 1 Meow BOOM! Taro Milk Tea + Mango and Lychee popping boba; 1 Family Mixed Fruit Bowl | $7.99 + $1.50 = $9.49; bowl $7.00 | ☐ |
+| 8c | Customer: Holiday Hot Cocoa (Meow) + Marshmallows + Candy Cane Stick | $3.50 + $1.00 = $4.50 | ☐ |
+| 8d | Staff: mark Holiday Hot Cocoa unavailable ("end of season") | Customer can't add it to a new order | ☐ |
+| 9 | Staff marks Latte unavailable; customer tries to submit a draft with a latte | Submit rejected, message names Latte | ☐ |
+| 10 | Customer: submit an empty order | Error: add at least one line | ☐ |
+| 11 | Customer: submit a valid order | Gets order number (1001 first), can't be edited, Submit is disabled | ☐ |
+| 12 | Staff: raise the Latte price after order 1001 was submitted | Order 1001's receipt still shows the old price and total | ☐ |
+| 13 | Staff: advance order 1001 three times | SUBMITTED → PREPARING → READY. A READY order can't advance further | ☐ |
+| 14 | Staff: filter by PREPARING; find order 1001; find order 9999 | Filter shows only PREPARING orders. 1001 is found. 9999 gives "no order with that number" | ☐ |
+| 15 | Staff: open order 1001's receipt | Shows number, status, each line with size/add-ons/qty/price, and total | ☐ |
+| 16 | Move two orders to READY, leave one PREPARING; open the sales summary | Count = 2, total = those two orders' totals only. Viewing it twice doesn't double anything | ☐ |
+| 17 | Close the app and reopen it; submit a new order | Menu, orders, prices, statuses all back. New order gets the next number (not reused) | ☐ |
+| 18 | Fresh download: run `bash run.sh` | App opens with the sample menu and sample orders | ☐ |

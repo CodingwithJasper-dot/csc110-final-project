@@ -17,3 +17,20 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I chose food/shops, so the project is the Coffee Shop Order System. Claude suggested the name "Jasper's Java", and I picked my own name, **Java Nook**, instead. After the proposal was written, I came up with cat-themed cup sizes on my own (**Meow / Meowtastic / Meowgantic**) and had Claude add them. I accepted Claude's two-tab layout (D1), its demo story, and the "best-selling drink" stretch goal.
 - **What I learned:** I'm behind schedule (the proposal was due Nov 25, and the plan, design, and prototype were due Nov 30), so I have to build the Must features first.
 - **Next:** `/project-plan`, then class design and the UI prototype.
+
+## 2026-12-02 — Project plan
+- **Goal:** Turn my proposal into docs/02-project-plan.md with rules, priorities, build order, and tests.
+- **What I asked for:** A project plan for Java Nook; then a much bigger menu.
+- **How I steered / corrected Claude:** I accepted Claude's recommended rules for prices, add-ons, statuses,
+  order numbers, locked prices, and input limits (D2–D8). Claude's plan was drinks only. I asked whether I could
+  sell muffins and cookies too, which added food with no sizes (D9). Then I expanded the menu myself: mini cakes,
+  donuts, muffin tops, fruit bowls with 4 sizes (incl. Family), energy drinks/refreshers, boba with my own size
+  names (Meow Pop / Meow BOOM!), build-your-boba, a Christmas holiday menu (Nov–Feb) with $0.50 cocoa toppings,
+  and a $10.99 hot chocolate bomb. Because fruit bowls and boba broke the "3 cat sizes for everything" rule,
+  we switched to four size sets (D10). I chose the simpler options Claude offered to fit the deadline: staff turn
+  the holiday menu on/off instead of using dates (D11), and popping boba flavors are add-ons (D12). Menu sections
+  are a Should (D13). I let Claude pick item names, set Holiday Hot Cocoa at $3.50, and added three muffin
+  flavors (Cinnamon Swirl, Blueberry, Banana).
+- **What I learned:** Requirements leave rules open, and I have to decide them (and write down why). New menu
+  items are just data, but a new kind of rule (like different size sets) means new code, so it costs time.
+- **Next:** /class-design, then /ui-prototype, then tag plan-design-prototype.
