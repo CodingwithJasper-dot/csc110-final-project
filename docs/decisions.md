@@ -74,3 +74,23 @@ Bowl (Small +$0, Medium +$1, Large +$2, Family +$4), None (one size at base pric
 **Decided:** Each menu item has a section (Coffee, Energy & Refreshers, Bakery, Fruit Bowls, Boba, Holiday) and the menu is grouped by it. Built after the Musts.
 **Why:** The menu is big now, and grouping makes it readable, but no requirement needs it.
 **Other options:** Must from the start; one long list.
+
+## D14: Money is stored as int cents
+**Decided:** Every price and total is an `int` number of cents (Latte = 400). It is shown as `$4.00` only on screen, by `Money.format`.
+**Why:** `double` can't store some decimals exactly (0.1 + 0.2 = 0.30000000000000004), so totals could be off by a cent. `int` math is always exact.
+**Other options:** `double` dollars rounded for display.
+
+## D15: Rule-checking methods return an error message String
+**Decided:** Methods in `Shop` that can break a rule return a `String`: `""` means it worked, anything else is the message the UI shows in a pop-up.
+**Why:** We haven't learned exceptions. This keeps each rule in one place (the model) and the message comes back with it.
+**Other options:** Return `boolean` and have the UI re-check to build a message (would copy rules into the UI).
+
+## D16: Only the final line price is locked at submit
+**Decided:** At submit, each `OrderLine` copies its current line price into `agreedLinePrice` and is marked locked. After that it always uses the agreed price.
+**Why:** One field, one rule. It also covers add-on price changes after submit.
+**Other options:** Lock base price, upcharge and each add-on price separately.
+
+## D17: One save file; the draft is not saved
+**Decided:** Everything is saved in `data/shop.txt`, one record per line, starting with its type (`NEXT`, `ADDON`, `ITEM`, `ORDER`, `LINE`). Submitted orders are saved; an unsubmitted draft is not (the app starts with a new empty order).
+**Why:** An order's lines sit right under it, so loading is one loop. Submitted orders cover the save requirement.
+**Other options:** Also save the draft; separate files per kind of record.

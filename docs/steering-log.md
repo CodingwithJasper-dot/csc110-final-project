@@ -34,3 +34,15 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** Requirements leave rules open, and I have to decide them (and write down why). New menu
   items are just data, but a new kind of rule (like different size sets) means new code, so it costs time.
 - **Next:** /class-design, then /ui-prototype, then tag plan-design-prototype.
+
+## 2026-12-07 — Class design
+- **Goal:** Write docs/03-class-design.md: classes, fields, methods, where each rule lives, and the save file format.
+- **What I asked for:** The class design (/class-design).
+- **How I steered / corrected Claude:** Claude drafted 7 model classes with `Shop` as the manager, then asked me
+  4 design questions. I accepted all four recommendations: money as int cents (D14), rule methods return an error
+  message String because I haven't learned exceptions (D15), only the final line price is locked at submit (D16),
+  and one save file where the unsubmitted draft isn't saved (D17). I didn't change Claude's class list. Claude
+  also added a `Money` helper class, split the Staff tab into two panels, and named the no-size option "One Size".
+- **What I learned:** `double` can't store money exactly, so `int` cents avoids rounding errors. A manager
+  class (`Shop`) owns all the lists and checks every rule, and the UI only shows its messages.
+- **Next:** Build the model classes and tests with /build-feature (behind schedule: Musts only).

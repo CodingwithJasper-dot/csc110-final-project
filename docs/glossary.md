@@ -37,3 +37,6 @@ _Avoid_: "state", "stage".
 
 **Agreed Price**: the price of an order line, copied and locked when its order is submitted. Later menu changes never change it.
 _Avoid_: "saved price", "old price".
+
+**Draft**: the one order the customer is building right now (status DRAFT, no number yet). It becomes a submitted order when the customer clicks Submit, and a new empty draft takes its place.
+_Avoid_: "cart", "current order".
