@@ -46,3 +46,21 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** `double` can't store money exactly, so `int` cents avoids rounding errors. A manager
   class (`Shop`) owns all the lists and checks every rule, and the UI only shows its messages.
 - **Next:** Build the model classes and tests with /build-feature (behind schedule: Musts only).
+
+## 2026-12-09 — F1 Menu setup
+- **Goal:** Build the menu model (items, add-ons, sizes, prices) and the Staff → Menu Setup screen.
+- **What I asked for:** All of F1 in one chat, then many screen changes after trying it.
+- **How I steered / corrected Claude:** I wanted the menu already in the boxes instead of typing it, so I picked
+  loading it from `data/shop.txt` early (D19). I asked for a separate Holiday box, a smaller Add-ons box, and later
+  one box per menu section so you can see Mango Dragonfruit Refresher is a refresher (D24). I set a new rule: add-ons
+  cost $0.50–$7.00 (D20). I designed cat food sizes **Mew / Meooww / MRRRR** for bakery and fruit bowls, picked
+  +$0/$1/$2 over Claude's suggestion of +$0/$0.50/$1, then brought back the Family bowl as **Mew Family** (D21). I asked
+  for a Sizes box, then had Claude remove the sizes line under "Add menu item". I added a "Mark limited" button (label
+  only, D22) and add-on kinds: coffee extra / popping boba / drink topping (D23). I renamed the coffees **Meotte,
+  Meowpuccino, Meowcha, Meowcano**. I designed **Build your Meow Pop**: Fruit Mix, Lemonade (Strawberry/Regular), or
+  Tea (Green/Black), all $6.99, with the picker waiting for F2 (D25). I asked for a cozy brown theme with three
+  playing cats; when Claude pointed out my deadline is today and F2–F9 aren't built, I chose to put it off and talk
+  to my instructor.
+- **What I learned:** Menu content lives in the data file, so renaming drinks needed no Java. A new rule (like add-on
+  price limits or limited items) means changing the model, the save file, and a test, not just the screen.
+- **Next:** Talk to my instructor about the deadline. Then F2: order builder with the Meow Pop base picker.

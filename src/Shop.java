@@ -1,0 +1,190 @@
+import java.util.ArrayList;
+
+// The manager: owns the menu and add-on lists and is the only class that checks rules.
+// Every method that can fail returns "" for OK, or a plain-English error message.
+public class Shop {
+    public static final int MAX_PRICE = 5000;
+    public static final int MIN_ADD_ON_PRICE = 50;
+    public static final int MAX_ADD_ON_PRICE = 700;
+
+    private ArrayList<MenuItem> menuItems;
+    private ArrayList<AddOn> addOns;
+
+    public Shop() {
+        menuItems = new ArrayList<MenuItem>();
+        addOns = new ArrayList<AddOn>();
+    }
+
+    public ArrayList<MenuItem> getMenuItems() {
+        return menuItems;
+    }
+
+    public ArrayList<AddOn> getAddOns() {
+        return addOns;
+    }
+
+    // ---------- Menu setup (F1) ----------
+
+    public String addMenuItem(String name, int basePrice, String sizeSet, String section, boolean available) {
+        String error = checkName(name);
+        if (error.isEmpty()) {
+            error = checkPrice(basePrice);
+        }
+        if (error.isEmpty() && !SizeSet.isSizeSet(sizeSet)) {
+            error = "Please pick a size set.";
+        }
+        if (error.isEmpty() && !isSection(section)) {
+            error = "Please pick a menu section.";
+        }
+        if (error.isEmpty()) {
+            menuItems.add(new MenuItem(name.trim(), basePrice, sizeSet, section, available));
+        }
+        return error;
+    }
+
+    public String addAddOn(String name, int price, String kind) {
+        String error = checkName(name);
+        if (error.isEmpty()) {
+            error = checkAddOnPrice(price);
+        }
+        if (error.isEmpty() && !AddOn.isKind(kind)) {
+            error = "Please pick what kind of add-on it is.";
+        }
+        if (error.isEmpty()) {
+            addOns.add(new AddOn(name.trim(), price, kind));
+        }
+        return error;
+    }
+
+    public String allowAddOn(String itemName, String addOnName) {
+        MenuItem item = findMenuItem(itemName);
+        AddOn addOn = findAddOn(addOnName);
+        if (item == null) {
+            return "There is no menu item called \"" + itemName + "\".";
+        }
+        if (addOn == null) {
+            return "There is no add-on called \"" + addOnName + "\".";
+        }
+        if (item.allowsAddOn(addOn)) {
+            return addOn.getName() + " is already allowed on " + item.getName() + ".";
+        }
+        item.allowAddOn(addOn);
+        return "";
+    }
+
+    public String changeItemPrice(String itemName, int newPrice) {
+        MenuItem item = findMenuItem(itemName);
+        if (item == null) {
+            return "There is no menu item called \"" + itemName + "\".";
+        }
+        String error = checkPrice(newPrice);
+        if (error.isEmpty()) {
+            item.setBasePrice(newPrice);
+        }
+        return error;
+    }
+
+    public String changeAddOnPrice(String addOnName, int newPrice) {
+        AddOn addOn = findAddOn(addOnName);
+        if (addOn == null) {
+            return "There is no add-on called \"" + addOnName + "\".";
+        }
+        String error = checkAddOnPrice(newPrice);
+        if (error.isEmpty()) {
+            addOn.setPrice(newPrice);
+        }
+        return error;
+    }
+
+    public String setAvailable(String itemName, boolean available) {
+        MenuItem item = findMenuItem(itemName);
+        if (item == null) {
+            return "There is no menu item called \"" + itemName + "\".";
+        }
+        item.setAvailable(available);
+        return "";
+    }
+
+    public String setLimited(String itemName, boolean limited) {
+        MenuItem item = findMenuItem(itemName);
+        if (item == null) {
+            return "There is no menu item called \"" + itemName + "\".";
+        }
+        item.setLimited(limited);
+        return "";
+    }
+
+    // Finds a menu item by name, ignoring capitals. Returns null if there isn't one.
+    public MenuItem findMenuItem(String name) {
+        for (MenuItem item : menuItems) {
+            if (item.getName().equalsIgnoreCase(name.trim())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    // Finds an add-on by name, ignoring capitals. Returns null if there isn't one.
+    public AddOn findAddOn(String name) {
+        for (AddOn addOn : addOns) {
+            if (addOn.getName().equalsIgnoreCase(name.trim())) {
+                return addOn;
+            }
+        }
+        return null;
+    }
+
+    // ---------- Used only by ShopFile when loading ----------
+    // These put saved data back without re-checking rules (it was checked when first added).
+
+    public void addLoadedMenuItem(MenuItem item) {
+        menuItems.add(item);
+    }
+
+    public void addLoadedAddOn(AddOn addOn) {
+        addOns.add(addOn);
+    }
+
+    // ---------- Shared rule helpers ----------
+
+    // Add-on prices must be from $0.50 to $7.00 (D20).
+    private String checkAddOnPrice(int price) {
+        if (price < MIN_ADD_ON_PRICE || price > MAX_ADD_ON_PRICE) {
+            return "Add-on price must be from " + Money.format(MIN_ADD_ON_PRICE)
+                    + " to " + Money.format(MAX_ADD_ON_PRICE) + ".";
+        }
+        return "";
+    }
+
+    // Menu item prices must be more than $0 and at most $50.
+    private String checkPrice(int price) {
+        if (price <= 0 || price > MAX_PRICE) {
+            return "Price must be more than $0 and at most " + Money.format(MAX_PRICE) + ".";
+        }
+        return "";
+    }
+
+    // Names must be filled in, can't contain | or , (the save file uses them), and must be unique.
+    // Items and add-ons share one set of names, so "Mango" can't be both.
+    private String checkName(String name) {
+        if (name.trim().isEmpty()) {
+            return "Please type a name.";
+        }
+        if (name.contains("|") || name.contains(",")) {
+            return "Names can't contain | or , characters.";
+        }
+        if (findMenuItem(name) != null || findAddOn(name) != null) {
+            return "The name \"" + name.trim() + "\" is already used.";
+        }
+        return "";
+    }
+
+    private boolean isSection(String section) {
+        for (String s : MenuItem.SECTIONS) {
+            if (s.equals(section)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

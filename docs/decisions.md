@@ -94,3 +94,43 @@ Bowl (Small +$0, Medium +$1, Large +$2, Family +$4), None (one size at base pric
 **Decided:** Everything is saved in `data/shop.txt`, one record per line, starting with its type (`NEXT`, `ADDON`, `ITEM`, `ORDER`, `LINE`). Submitted orders are saved; an unsubmitted draft is not (the app starts with a new empty order).
 **Why:** An order's lines sit right under it, so loading is one loop. Submitted orders cover the save requirement.
 **Other options:** Also save the draft; separate files per kind of record.
+
+## D18: Menu items and add-ons share one set of names
+**Decided:** A new menu item or add-on is rejected if *any* item or add-on already has that name (ignoring capitals). Made by Claude while building F1; Jasper to confirm.
+**Why:** `Shop.findMenuItem` / `findAddOn` look things up by name, and the save file stores names. One name meaning one thing avoids mix-ups (e.g. a "Mango" add-on and a "Mango" item).
+**Other options:** Check item names only against items and add-on names only against add-ons.
+
+## D19: Load the starting menu during F1 (part of F9 moved earlier)
+**Decided:** `ShopFile` saves and loads `ADDON` and `ITEM` records now, and `data/shop.txt` ships with the full starting menu, so the Menu Setup boxes are filled when the app opens. `NEXT`, `ORDER` and `LINE` records, the Save button and saving on close stay in F9. The Menu Setup screen shows Holiday items in their own smaller "Holiday menu" box.
+**Why:** Jasper wanted to see the menu in the boxes without typing it in. Loading from the file keeps the menu content out of the code, as the plan says.
+**Other options:** Put the menu in Java code for now (deleted later), or wait until F9.
+
+## D20: Add-on prices are $0.50 to $7.00
+**Decided:** An add-on's price must be from $0.50 to $7.00, both when it is added and when its price is changed. Menu item prices keep the old limit (more than $0, at most $50). Jasper's rule, set while trying F1.
+**Why:** Add-ons are small extras; this stops typos like $75.00 instead of $0.75.
+**Other options:** Keep one limit ($0–$50) for every price.
+
+## D21: Cat-themed food sizes and a "What is it?" choice
+**Decided:** Bakery items get their own size set: Mew +$0, Meooww +$1.00, MRRRR +$2.00 (they used to be one size). Fruit bowls use Mew +$0, Meooww +$1.00, MRRRR +$2.00, Mew Family +$4.00. In Staff → Add menu item, the "Size set" drop-down became "What is it?" (Drink, Boba drink, Bakery, Fruit bowl, One size). (The sizes line under the form was later removed at Jasper's request; the Sizes box lists every size.) Jasper's design; upcharges chosen by Jasper; Mew Family kept the old Family +$4.00.
+**Why:** Staff think "what is this item?", not "which size set?", and the cat names match the drink sizes.
+**Other options:** Same upcharges as drinks (+$0 / +$0.50 / +$1.00); only two choices (Drink, Food).
+
+## D22: "Limited" is a label on a menu item
+**Decided:** Staff can mark a menu item limited or not limited with a "Mark limited / not limited" button. A limited item shows "(limited)" in the menu lists but can still be ordered normally. Saved as a new `ITEM` field after `available`. Hot Chocolate Bomb starts limited. Jasper's choice.
+**Why:** Shows special offers clearly without new ordering rules.
+**Other options:** Limited quantity (a count that goes down with each order; at 0 it can't be ordered).
+
+## D23: Add-ons have a kind
+**Decided:** Every add-on has a kind: Coffee extra (Oat Milk, Extra Shot, Vanilla Syrup), Popping boba (the five flavors) or Topping (the five cocoa toppings). Staff pick the kind when adding an add-on, and the Menu Setup screen shows add-ons in three boxes: Coffee extras, Popping boba, Drink toppings. Saved as a new `ADDON` field. Jasper's choice.
+**Why:** Names like "Mango" or "Cinnamon" don't say what they are. The customer screen (F2) can reuse the kind.
+**Other options:** Rename the add-ons (e.g. "Mango Popping Boba") with no code change.
+
+## D24: Menu Setup shows one box per menu section
+**Decided:** The Menu Setup screen shows menu items in six small boxes, one per section (Coffee, Energy & Refreshers, Bakery, Fruit Bowls, Boba, Holiday), instead of one "Menu items" box plus a "Holiday menu" box (replaces the layout part of D19). Jasper's request.
+**Why:** Staff can see which section each item is in at a glance (e.g. Mango Dragonfruit Refresher is under Energy & Refreshers). Matches the menu sections idea (D13).
+**Other options:** One list with the section written before each item's name; tabs per section.
+
+## D25: Build your Meow Pop has a base choice
+**Decided:** "Build your Meow Pop" is a Boba item ($6.99, Boba sizes, any popping boba at $0.75 each). When ordering, the customer must pick a base: Fruit Mix, Lemonade (Strawberry or Regular), or Tea (Green or Black). The base never changes the price and shows on the order line and receipt. The item was added to the sample menu during F1; the base picker, `BobaBase` helper, `MenuItem.needsBase` and `OrderLine.base` are built with the customer order screen in F2. Jasper's design and price choice. This makes D12's "build your boba" concrete.
+**Why:** One menu item with choices keeps the Boba box short, instead of five separate "build your own" items.
+**Other options:** Five separate items (Green Tea Meow Pop, ...); bases that cost different amounts; build the picker in F1 on the staff screen.

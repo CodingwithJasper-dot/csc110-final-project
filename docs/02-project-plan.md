@@ -19,18 +19,19 @@
 | Reject bad input with clear messages | F4 messages shown in pop-up dialogs | Must |
 
 ## Rules I decided
-- **Size sets (D10):** each menu item uses one size set. Base price = its first size.
+- **Size sets (D10, D21):** each menu item uses one size set. Base price = its first size.
   | Size set | Sizes and upcharge | Used by |
   |---|---|---|
   | Cat | Meow +$0, Meowtastic +$0.50, Meowgantic +$1.00 | Coffee, Energy & Refreshers, Holiday Hot Cocoa |
   | Boba | Meow Pop +$0, Meow BOOM! +$1.00 | Boba |
-  | Bowl | Small +$0, Medium +$1, Large +$2, Family +$4 | Fruit Bowls |
-  | None | one size, base price | Bakery, Hot Chocolate Bomb |
+  | Bakery | Mew +$0, Meooww +$1, MRRRR +$2 | Bakery |
+  | Bowl | Mew +$0, Meooww +$1, MRRRR +$2, Mew Family +$4 | Fruit Bowls |
+  | None | one size, base price | Hot Chocolate Bomb |
 - **Line price (D4):** (base price + size upcharge + add-on prices) × quantity. Add-ons have one flat price.
-  Example: 2 Meowgantic lattes ($4.00) with oat milk ($0.75) = (4.00 + 1.00 + 0.75) × 2 = **$11.50**.
+  Example: 2 Meowgantic Meottes ($4.00) with oat milk ($0.75) = (4.00 + 1.00 + 0.75) × 2 = **$11.50**.
 - **Invalid combination (D3, D10):** the size must be in the item's size set. Each menu item lists its allowed
   add-ons; a not-allowed add-on is rejected, and so is the same add-on twice on one line. Bakery items allow no add-ons.
-- **Build your boba (D12):** pick a boba base + size + any popping boba flavors ($0.75 each).
+- **Build your Meow Pop (D12, D25):** a Boba item ($6.99, Boba sizes, popping boba $0.75 each). The customer must pick a base: **Fruit Mix**, **Lemonade** (then Strawberry or Regular), or **Tea** (then Green or Black). The base never changes the price. The base shows on the order line and receipt, e.g. "Meow BOOM! Build your Meow Pop (Green Tea)".
   Holiday Hot Cocoa toppings are add-ons at $0.50 each.
 - **Holiday menu (D11):** Holiday items are normal items; staff mark them available in Nov and unavailable in Feb.
 - **Statuses (D5):** DRAFT → SUBMITTED → PREPARING → READY. One step forward at a time. No skipping, no going
@@ -39,7 +40,7 @@
 - **Agreed prices (D7):** drafts show current menu prices. At submit, prices are copied and locked. Submit is
   rejected if any line's item is unavailable.
 - **No deleting menu items (D8):** staff mark items unavailable instead.
-- **Limits:** quantity 1–20. Base and add-on prices more than $0 and at most $50. Menu item and add-on names
+- **Limits:** quantity 1–20. Menu item base prices more than $0 and at most $50. Add-on prices $0.50 to $7.00 (D20). Menu item and add-on names
   must be filled in and unique, ignoring capitals. An order with no lines can't be submitted.
 - **Sales summary:** counts only READY orders. Total = sum of their agreed order totals, each order once.
 - **Saving:** the app loads `data/` at startup. It saves when you click **Save** and when you close the window.
@@ -48,19 +49,19 @@
 <!-- Names picked by Claude at Jasper's request. Holiday Hot Cocoa $3.50 confirmed by Jasper. -->
 | Section | Items (base price) | Size set | Allowed add-ons |
 |---|---|---|---|
-| Coffee | Latte $4.00, Cappuccino $4.00, Mocha $4.50, Americano $3.00 | Cat | Oat Milk $0.75, Extra Shot $1.00, Vanilla Syrup $0.50 |
+| Coffee | Meotte $4.00, Meowpuccino $4.00, Meowcha $4.50, Meowcano $3.00 | Cat | Oat Milk $0.75, Extra Shot $1.00, Vanilla Syrup $0.50 |
 | Energy & Refreshers | Berry Blast Energy, Citrus Zing Energy, Strawberry Lemonade Refresher, Mango Dragonfruit Refresher (all $6.99) | Cat | none |
-| Bakery | Cinnamon Swirl Muffin $3.50, Blueberry Muffin $3.50, Banana Muffin $3.50, Muffin Top $1.50, Mini Cake $2.00, Cookie $1.00, Donut $2.00 | None | none |
+| Bakery | Cinnamon Swirl Muffin $3.50, Blueberry Muffin $3.50, Banana Muffin $3.50, Muffin Top $1.50, Mini Cake $2.00, Cookie $1.00, Donut $2.00 | Bakery | none |
 | Fruit Bowls | Mixed Fruit Bowl $3.00 ($3 / $4 / $5 / $7) | Bowl | none |
-| Boba | Classic Milk Tea, Taro Milk Tea, Brown Sugar Milk Tea, Matcha Milk Tea, Mango Green Tea (all $6.99) | Boba | Popping boba $0.75 each: Strawberry, Mango, Lychee, Passion Fruit, Blueberry |
+| Boba | Classic Milk Tea, Taro Milk Tea, Brown Sugar Milk Tea, Matcha Milk Tea, Mango Green Tea, Build your Meow Pop (all $6.99) | Boba | Popping boba $0.75 each: Strawberry, Mango, Lychee, Passion Fruit, Blueberry |
 | Holiday (Nov–Feb) | Holiday Hot Cocoa $3.50 | Cat | Toppings $0.50 each: Marshmallows, Cinnamon, Candy Cane Stick, Chocolate Chips, Powdered Sugar |
 | Holiday (limited offer) | Hot Chocolate Bomb $10.99 | None | none |
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ] **F1 Menu setup:** add menu item (name, base price, size set, available), add add-on (name, price),
+- [x] **F1 Menu setup:** add menu item (name, base price, size set, available), add add-on (name, price),
       choose allowed add-ons per item, change a price, mark available/unavailable
-- [ ] **F2 Order builder:** add a line (item, size, add-ons, quantity), edit a line, remove a line,
+- [ ] **F2 Order builder:** add a line (item, size, add-ons, quantity, and a base for Build your Meow Pop), edit a line, remove a line,
       see line prices and order total update
 - [ ] **F3 Price rules:** size upcharge, add-ons, quantity, order total
 - [ ] **F4 Validation:** all the rules and limits above, each with a clear message
@@ -77,6 +78,7 @@
 ### Could (stretch)
 - [ ] Best-selling item in the sales summary (my proposal's stretch goal)
 - [ ] Staff can cancel a SUBMITTED order (cancelled orders don't count in sales)
+- [ ] Cozy brown boba + cat theme, with a banner of three cats running and playing at the top of the window (Jasper's idea, Dec 9; after all Musts)
 
 ## Build order
 | When | Build | Done? |
@@ -102,20 +104,21 @@
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
 | 1 | Staff: add menu item "Chai", $3.50, has sizes, allow oat milk | Chai shows on the menu with oat milk allowed | ☐ |
-| 2 | Staff: add a menu item named "latte" when "Latte" exists | Error: name already used | ☐ |
-| 3 | Staff: add an add-on with price $0 or $60 | Error: price must be more than $0 and at most $50 | ☐ |
-| 4 | Customer: add 2 Meowgantic Lattes ($4.00) with oat milk ($0.75) | Line price $11.50, total $11.50 | ☐ |
-| 5 | Customer: add a second line, 1 Blueberry Muffin; then change the latte quantity to 1 | Total updates after each change | ☐ |
+| 2 | Staff: add a menu item named "meotte" when "Meotte" exists | Error: name already used | ☐ |
+| 3 | Staff: add an add-on with price $0.25 or $8.00; change Oat Milk to $7.50 | Error: add-on price must be from $0.50 to $7.00 | ☐ |
+| 4 | Customer: add 2 Meowgantic Meottes ($4.00) with oat milk ($0.75) | Line price $11.50, total $11.50 | ☐ |
+| 5 | Customer: add a second line, 1 Blueberry Muffin; then change the meotte quantity to 1 | Total updates after each change | ☐ |
 | 6 | Customer: set quantity to 0, or to 21 | Error: quantity must be 1–20 | ☐ |
-| 7 | Customer: add Marshmallows to a Latte (not allowed) | Error: that add-on isn't allowed on this item | ☐ |
-| 8 | Customer: order a Banana Muffin in Meowgantic, or a Latte in Meow BOOM! | Error: that size isn't offered for this item | ☐ |
-| 8b | Customer: 1 Meow BOOM! Taro Milk Tea + Mango and Lychee popping boba; 1 Family Mixed Fruit Bowl | $7.99 + $1.50 = $9.49; bowl $7.00 | ☐ |
+| 7 | Customer: add Marshmallows to a Meotte (not allowed) | Error: that add-on isn't allowed on this item | ☐ |
+| 8 | Customer: order a Banana Muffin in Meowgantic, or a Cookie in Mew Family, or a Meotte in Meow BOOM! | Error: that size isn't offered for this item | ☐ |
+| 8b | Customer: 1 Meow BOOM! Taro Milk Tea + Mango and Lychee popping boba; 1 Mew Family Mixed Fruit Bowl | $7.99 + $1.50 = $9.49; bowl $7.00 | ☐ |
 | 8c | Customer: Holiday Hot Cocoa (Meow) + Marshmallows + Candy Cane Stick | $3.50 + $1.00 = $4.50 | ☐ |
+| 8e | Customer: pick Build your Meow Pop; choose Tea → Green, Meow Pop, + Lychee. Then try adding it with no base | $6.99 + $0.75 = $7.74, line says "Green Tea". No base: error "pick a base for your Meow Pop" | ☐ |
 | 8d | Staff: mark Holiday Hot Cocoa unavailable ("end of season") | Customer can't add it to a new order | ☐ |
-| 9 | Staff marks Latte unavailable; customer tries to submit a draft with a latte | Submit rejected, message names Latte | ☐ |
+| 9 | Staff marks Meotte unavailable; customer tries to submit a draft with a meotte | Submit rejected, message names Meotte | ☐ |
 | 10 | Customer: submit an empty order | Error: add at least one line | ☐ |
 | 11 | Customer: submit a valid order | Gets order number (1001 first), can't be edited, Submit is disabled | ☐ |
-| 12 | Staff: raise the Latte price after order 1001 was submitted | Order 1001's receipt still shows the old price and total | ☐ |
+| 12 | Staff: raise the Meotte price after order 1001 was submitted | Order 1001's receipt still shows the old price and total | ☐ |
 | 13 | Staff: advance order 1001 three times | SUBMITTED → PREPARING → READY. A READY order can't advance further | ☐ |
 | 14 | Staff: filter by PREPARING; find order 1001; find order 9999 | Filter shows only PREPARING orders. 1001 is found. 9999 gives "no order with that number" | ☐ |
 | 15 | Staff: open order 1001's receipt | Shows number, status, each line with size/add-ons/qty/price, and total | ☐ |

@@ -30,6 +30,7 @@ classDiagram
         -String sizeSet
         -String section
         -boolean available
+        -boolean limited
         -ArrayList~AddOn~ allowedAddOns
         +allowsAddOn(AddOn) boolean
         +getPriceForSize(String) int
@@ -37,6 +38,7 @@ classDiagram
     class AddOn {
         -String name
         -int price
+        -String kind
     }
     class Order {
         -int number
@@ -58,8 +60,9 @@ classDiagram
         +lockPrice()
     }
     class SizeSet {
-        +String CAT, BOBA, BOWL, NONE
+        +String CAT, BOBA, BAKERY, BOWL, NONE
         +getSizes(String)$ String[]
+        +getSizesText(String)$ String
         +getUpcharge(String, String)$ int
     }
     class Money {
@@ -90,35 +93,39 @@ classDiagram
 Model classes never import Swing. Prices are always `int` cents.
 
 ### `AddOn` — model
-**Responsibility:** One paid extra (oat milk, a popping boba flavor, a cocoa topping) with one flat price.
+**Responsibility:** One paid extra (oat milk, a popping boba flavor, a cocoa topping) with one flat price and a kind (D23).
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
 | `name` | `String` | e.g. "Oat Milk"; unique, ignoring capitals |
 | `price` | `int` | cents, e.g. 75 |
+| `kind` | `String` | `COFFEE_EXTRA`, `POPPING_BOBA` or `TOPPING` ("Coffee extra", "Popping boba", "Topping"); `KINDS` lists all three |
 
 | Method | Purpose |
 |---|---|
-| `AddOn(String name, int price)` constructor | |
-| `getName()`, `getPrice()`, `setPrice(int)` | `setPrice` is only called by `Shop` after it checks the range |
+| `AddOn(String name, int price, String kind)` constructor | |
+| `static boolean isKind(String text)` | true for one of the three kinds |
+| `getName()`, `getPrice()`, `getKind()`, `setPrice(int)` | `setPrice` is only called by `Shop` after it checks the range |
 | `toString()` | "Oat Milk (+$0.75)" for lists in the UI |
 
 **CSC110 concepts shown:** class with private fields, constructor, getters/setter, `toString`.
 
 ### `SizeSet` — model (helper)
-**Responsibility:** Knows the four fixed size sets (D10): their size names, in order, and each size's upcharge.
+**Responsibility:** Knows the five fixed size sets (D10, D21): their size names, in order, and each size's upcharge.
 
 | Fields | Type | Meaning |
 |---|---|---|
-| `CAT`, `BOBA`, `BOWL`, `NONE` | `public static final String` | "Cat", "Boba", "Bowl", "None" |
-| `ALL_SETS` | `public static final String[]` | the four names, for the staff drop-down |
+| `CAT`, `BOBA`, `BAKERY`, `BOWL`, `NONE` | `public static final String` | "Cat", "Boba", "Bakery", "Bowl", "None" |
+| `ALL_SETS` | `public static final String[]` | the five names |
+| `ITEM_TYPES` | `public static final String[]` | what staff pick in "What is it?" (Drink, Boba drink, Bakery, Fruit bowl, One size), same order as `ALL_SETS` |
 
 | Method | Purpose |
 |---|---|
-| `static String[] getSizes(String set)` | Cat → {"Meow","Meowtastic","Meowgantic"}; Boba → {"Meow Pop","Meow BOOM!"}; Bowl → {"Small","Medium","Large","Family"}; None → {"One Size"} |
+| `static String[] getSizes(String set)` | Cat → {"Meow","Meowtastic","Meowgantic"}; Boba → {"Meow Pop","Meow BOOM!"}; Bakery → {"Mew","Meooww","MRRRR"}; Bowl → {"Mew","Meooww","MRRRR","Mew Family"}; None → {"One Size"} |
 | `static int getUpcharge(String set, String size)` | cents (0, 50, 100, ...); returns -1 if the size isn't in the set |
 | `static boolean hasSize(String set, String size)` | true if `getUpcharge` isn't -1 |
-| `static boolean isSizeSet(String name)` | true for one of the four names |
+| `static boolean isSizeSet(String name)` | true for one of the five names |
+| `static String getSizesText(String set)` | "Mew (+$0.00), Meooww (+$1.00), ..." shown in the label under the menu boxes for the selected item |
 
 **CSC110 concepts shown:** `String` constants, arrays, `if/else`, loops searching an array, static methods.
 
@@ -133,17 +140,18 @@ whether it is available, and which add-ons it allows.
 | `sizeSet` | `String` | one of the `SizeSet` constants |
 | `section` | `String` | one of `SECTIONS` |
 | `available` | `boolean` | unavailable items can't be added or submitted |
+| `limited` | `boolean` | a special offer; only a label, still orderable (D22). Starts false |
 | `allowedAddOns` | `ArrayList<AddOn>` | empty for bakery, bowls, energy drinks |
 | `SECTIONS` | `public static final String[]` | "Coffee", "Energy & Refreshers", "Bakery", "Fruit Bowls", "Boba", "Holiday" |
 
 | Method | Purpose |
 |---|---|
 | `MenuItem(String name, int basePrice, String sizeSet, String section, boolean available)` constructor | starts with no allowed add-ons |
-| getters; `setBasePrice(int)`, `setAvailable(boolean)` | setters only called by `Shop` after its checks |
+| getters; `setBasePrice(int)`, `setAvailable(boolean)`, `setLimited(boolean)` | setters only called by `Shop` after its checks |
 | `void allowAddOn(AddOn addOn)` | adds to `allowedAddOns` |
 | `boolean allowsAddOn(AddOn addOn)` | is it in the allowed list? |
 | `int getPriceForSize(String size)` | `basePrice` + `SizeSet.getUpcharge(sizeSet, size)` |
-| `toString()` | "Latte — $4.00" (adds "(unavailable)" when needed) |
+| `toString()` | "Latte — $4.00" (adds "(limited)" and "(unavailable)" when needed) |
 
 **CSC110 concepts shown:** `ArrayList` of objects, object references, `boolean` field, calling another class's method.
 
@@ -155,6 +163,7 @@ Works out its own line price (D4) and keeps the agreed price once locked (D16).
 |---|---|---|
 | `item` | `MenuItem` | reference to the menu item |
 | `size` | `String` | a size from the item's size set |
+| `base` | `String` | (F2, D25) "" for most items; for Build your Meow Pop a full base name from `BobaBase.getBaseName`, e.g. "Green Tea" |
 | `addOns` | `ArrayList<AddOn>` | the chosen add-ons (no repeats) |
 | `quantity` | `int` | 1–20 |
 | `agreedLinePrice` | `int` | cents, set by `lockPrice()` |
@@ -171,6 +180,22 @@ Works out its own line price (D4) and keeps the agreed price once locked (D16).
 | `String getDescription()` | "2 x Meowgantic Latte + Oat Milk — $11.50" for lists and receipts |
 
 **CSC110 concepts shown:** method overloading (two constructors), for-each loop summing prices, `if/else`, references to other objects.
+
+### `BobaBase` — model (helper, to build in F2)
+**Responsibility:** Knows the bases a customer can pick for Build your Meow Pop (D25): Fruit Mix,
+Lemonade (Strawberry or Regular), Tea (Green or Black). The base never changes the price.
+
+| Fields / methods | Purpose |
+|---|---|
+| `BASE_TYPES` (`public static final String[]`) | "Fruit Mix", "Lemonade", "Tea" (the first drop-down) |
+| `static String[] getFlavors(String type)` | Lemonade → {"Strawberry", "Regular"}; Tea → {"Green", "Black"}; Fruit Mix → {} (second drop-down hidden) |
+| `static String getBaseName(String type, String flavor)` | "Green Tea", "Strawberry Lemonade", "Regular Lemonade", "Fruit Mix" (what `OrderLine.base` stores) |
+| `static boolean isBase(String name)` | true for one of the five full names |
+
+**How the app knows an item needs a base:** `MenuItem` gets a `boolean needsBase` field, saved as a new `ITEM` field.
+Only Build your Meow Pop has it set. `Shop.checkLine` rejects a line for a `needsBase` item with no valid base, and a base on any other item.
+
+**CSC110 concepts shown:** `String` arrays, `if/else`, static helper methods, building a `String`.
 
 ### `Order` — model
 **Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text.
@@ -218,17 +243,18 @@ Every method that can fail returns `""` for OK or an error message (D15).
 | `orders` | `ArrayList<Order>` | submitted orders, oldest first |
 | `draft` | `Order` | the order the customer is building |
 | `nextOrderNumber` | `int` | starts at 1001, never goes down (D6) |
-| `MIN_QTY`, `MAX_QTY`, `MAX_PRICE` | `public static final int` | 1, 20, 5000 cents |
+| `MIN_QTY`, `MAX_QTY`, `MAX_PRICE`, `MIN_ADD_ON_PRICE`, `MAX_ADD_ON_PRICE` | `public static final int` | 1, 20, 5000, 50, 700 cents |
 
 | Method | Purpose |
 |---|---|
 | `Shop()` constructor | empty lists, new draft, `nextOrderNumber = 1001` |
 | **Menu (F1)** | |
 | `String addMenuItem(String name, int basePrice, String sizeSet, String section, boolean available)` | checks name, price, size set, section |
-| `String addAddOn(String name, int price)` | checks name and price |
+| `String addAddOn(String name, int price, String kind)` | checks name, price, and kind |
 | `String allowAddOn(String itemName, String addOnName)` | both must exist; not already allowed |
 | `String changeItemPrice(String itemName, int newPrice)` / `changeAddOnPrice(...)` | checks price range |
 | `String setAvailable(String itemName, boolean available)` | |
+| `String setLimited(String itemName, boolean limited)` | item must exist (D22) |
 | `MenuItem findMenuItem(String name)` / `AddOn findAddOn(String name)` | ignores capitals; `null` if not found |
 | getters for the lists | |
 | **Draft (F2–F5)** | |
@@ -280,10 +306,11 @@ All marked `// BEYOND CSC110:` (they `extend JFrame`/`JPanel` and use listeners)
 | Order total = sum of line prices | `Order.getTotal` |
 | Size must be in the item's size set | `Shop.checkLine` (uses `SizeSet.hasSize`) |
 | Add-on must be allowed; no add-on twice (D3) | `Shop.checkLine` (uses `MenuItem.allowsAddOn`) |
+| Build your Meow Pop needs a base; other items have none (D25, F2) | `Shop.checkLine` (uses `BobaBase.isBase`) |
 | Quantity 1–20 | `Shop.checkLine` |
 | Can't add an unavailable item | `Shop.checkLine` |
-| Prices > $0 and ≤ $50 | `Shop.checkPrice` (used by add/change methods) |
-| Names filled in, unique ignoring capitals, no `\|` or `,` | `Shop.checkName` |
+| Item prices > $0 and ≤ $50; add-on prices $0.50–$7.00 (D20) | `Shop.checkPrice` / `Shop.checkAddOnPrice` |
+| Names filled in, unique ignoring capitals (items and add-ons share names, D18), no `\|` or `,` | `Shop.checkName` |
 | Can't submit an empty order or one with an unavailable item (D7) | `Shop.submitDraft` |
 | Prices locked at submit (D7, D16) | `Order.submit` → `OrderLine.lockPrice` |
 | Order numbers from 1001, never reused (D6) | `Shop.submitDraft` + `nextOrderNumber` saved in file |
@@ -300,10 +327,10 @@ empty last field (no add-ons) isn't dropped.
 
 ```
 NEXT|1003
-ADDON|Oat Milk|75
-ADDON|Mango|75
-ITEM|Latte|400|Cat|Coffee|true|Oat Milk,Extra Shot,Vanilla Syrup
-ITEM|Cookie|100|None|Bakery|true|
+ADDON|Oat Milk|75|Coffee extra
+ADDON|Mango|75|Popping boba
+ITEM|Latte|400|Cat|Coffee|true|false|Oat Milk,Extra Shot,Vanilla Syrup
+ITEM|Cookie|100|Bakery|Bakery|true|false|
 ORDER|1001|READY
 LINE|Latte|Meowgantic|2|1150|Oat Milk
 LINE|Cookie|One Size|1|100|
@@ -311,7 +338,7 @@ LINE|Cookie|One Size|1|100|
 | Record | Fields |
 |---|---|
 | `NEXT` | next order number |
-| `ADDON` | name, price |
-| `ITEM` | name, base price, size set, section, available, allowed add-on names |
+| `ADDON` | name, price, kind |
+| `ITEM` | name, base price, size set, section, available, limited, allowed add-on names |
 | `ORDER` | number, status |
 | `LINE` | item name, size, quantity, agreed line price, add-on names (belongs to the `ORDER` above it) |
