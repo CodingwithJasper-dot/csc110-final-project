@@ -11,6 +11,8 @@ public class Shop {
     public static final int MAX_QTY = 20;
     public static final int FIRST_ORDER_NUMBER = 1001;
     public static final int MAX_NAME_LENGTH = 20;
+    // What the customer says when staff hand them someone else's order (D33). PickupPanel adds the angry face.
+    public static final String WRONG_CUSTOMER = "This isn't mine!";
 
     private ArrayList<MenuItem> menuItems;
     private ArrayList<AddOn> addOns;
@@ -325,19 +327,61 @@ public class Shop {
 
     // ---------- Sales summary (F8) ----------
 
-    // How many orders are READY (completed). Only reads the list, so asking twice never changes it.
-    public int getReadyCount() {
-        return getOrdersWithStatus(Order.READY).size();
+    // How many orders are completed (READY or PICKED_UP). Only reads the list, so asking twice never changes it.
+    public int getCompletedCount() {
+        int count = 0;
+        for (Order order : orders) {
+            if (order.isCompleted()) {
+                count = count + 1;
+            }
+        }
+        return count;
     }
 
-    // The agreed totals of all READY orders added up, in cents. Each order is in the list once,
+    // The agreed totals of all completed orders added up, in cents. Each order is in the list once,
     // so each is counted once.
     public int getSalesTotal() {
         int total = 0;
-        for (Order order : getOrdersWithStatus(Order.READY)) {
-            total = total + order.getTotal();
+        for (Order order : orders) {
+            if (order.isCompleted()) {
+                total = total + order.getTotal();
+            }
         }
         return total;
+    }
+
+    // ---------- Pickup counter (F10, D33) ----------
+
+    // Staff hand the order with orderNumber to the customer holding ticketNumber.
+    // It must be READY and the numbers must match; then it becomes PICKED_UP.
+    public String pickUp(int orderNumber, int ticketNumber) {
+        Order order = findOrder(orderNumber);
+        if (order == null) {
+            return "There is no order with that number.";
+        }
+        if (!order.getStatus().equals(Order.READY)) {
+            return "Order " + orderNumber + " is " + order.getStatus() + ", not READY, so it can't be picked up.";
+        }
+        if (orderNumber != ticketNumber) {
+            return WRONG_CUSTOMER;
+        }
+        order.markPickedUp();
+        return "";
+    }
+
+    // The customers waiting at the counter: one per READY order, sorted A to Z by name (ignoring capitals).
+    // Each new order is slid in before the first name that comes after it.
+    public ArrayList<Order> getWaitingCustomers() {
+        ArrayList<Order> sorted = new ArrayList<Order>();
+        for (Order order : getOrdersWithStatus(Order.READY)) {
+            int spot = 0;
+            while (spot < sorted.size()
+                    && sorted.get(spot).getCustomerName().compareToIgnoreCase(order.getCustomerName()) <= 0) {
+                spot = spot + 1;
+            }
+            sorted.add(spot, order);
+        }
+        return sorted;
     }
 
     // Builds the line once checkLine has said it is OK.
@@ -358,6 +402,22 @@ public class Shop {
 
     public void addLoadedAddOn(AddOn addOn) {
         addOns.add(addOn);
+    }
+
+    // Also makes sure the next order number is bigger, so a saved number is never given out again (D6).
+    public void addLoadedOrder(Order order) {
+        orders.add(order);
+        if (order.getNumber() >= nextOrderNumber) {
+            nextOrderNumber = order.getNumber() + 1;
+        }
+    }
+
+    public int getNextOrderNumber() {
+        return nextOrderNumber;
+    }
+
+    public void setLoadedNextOrderNumber(int number) {
+        nextOrderNumber = number;
     }
 
     // ---------- Shared rule helpers ----------

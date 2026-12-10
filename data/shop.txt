@@ -1,3 +1,4 @@
+NEXT|1004
 ADDON|Oat Milk|75|Coffee extra
 ADDON|Extra Shot|100|Coffee extra
 ADDON|Vanilla Syrup|50|Coffee extra
@@ -38,3 +39,10 @@ ITEM|Build your Meow Pop|699|Boba|Boba|true|false|true|Pick-your-base popping bo
 ITEM|Holiday Hot Cocoa|350|Cat|Holiday|true|true|false||Marshmallows,Cinnamon,Candy Cane Stick,Chocolate Chips,Powdered Sugar
 ITEM|Hot Chocolate Bomb|1099|None|Holiday|true|true|false|Cocoa bomb that melts in hot milk|
 ITEM|Candy Couture|700|None|Holiday|true|true|false|Candy bag|
+ORDER|1001|READY|Jasper
+LINE|Meotte|Meowgantic||2|1150|Oat Milk
+LINE|Hot Chocolate Bomb|One Size||1|1099|
+ORDER|1002|PREPARING|Ana
+LINE|Build your Meow Pop|Meow BOOM!|Strawberry Lemonade|1|874|Mango
+ORDER|1003|SUBMITTED|Leo
+LINE|Holiday Hot Cocoa|Meow||1|400|Marshmallows

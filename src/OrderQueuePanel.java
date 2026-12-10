@@ -20,7 +20,7 @@ public class OrderQueuePanel extends JPanel {
 
     private Shop shop;
     private JComboBox<String> filterBox = new JComboBox<String>(
-            new String[] {ALL, Order.SUBMITTED, Order.PREPARING, Order.READY});
+            new String[] {ALL, Order.SUBMITTED, Order.PREPARING, Order.READY, Order.PICKED_UP});
     private JTextField findField = new JTextField(6);
     // BEYOND CSC110: a "model" holds the rows a list shows; we refill it from the Shop.
     private DefaultListModel<String> rowData = new DefaultListModel<String>();
@@ -158,10 +158,10 @@ public class OrderQueuePanel extends JPanel {
                 "Receipt for order " + selected.getNumber(), JOptionPane.PLAIN_MESSAGE);
     }
 
-    // Shows the completed (READY) order count and sales total in a pop-up.
+    // Shows the completed (READY or PICKED_UP) order count and sales total in a pop-up.
     private void salesClicked() {
         messageLabel.setText(" ");
-        String summary = "Completed (READY) orders: " + shop.getReadyCount() + "\n"
+        String summary = "Completed orders (READY or PICKED_UP): " + shop.getCompletedCount() + "\n"
                 + "Sales total: " + Money.format(shop.getSalesTotal());
         JOptionPane.showMessageDialog(this, summary, "Sales summary", JOptionPane.INFORMATION_MESSAGE);
     }

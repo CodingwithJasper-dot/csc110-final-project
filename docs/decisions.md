@@ -174,3 +174,23 @@ Bowl (Small +$0, Medium +$1, Large +$2, Family +$4), None (one size at base pric
 **Decided:** A new **Should** feature, built after F8 and F9. A staff **Pickup** tab lists READY orders on one side and the waiting customers on the other. Each customer's ticket shows their name and order number, so two people with the same name can be told apart. Staff click an order, then a customer. If they don't match, the customer says "This isn't mine! 😠" (shown as `>:(` if Windows can't draw the emoji). If they match, the customer says "Thank you!", the staff reply "No problem! Please come again!", and the order moves to a new last status, **PICKED_UP**. The matching rule lives in `Shop` so it can be tested. PICKED_UP orders leave the Pickup tab but still count as completed in the sales summary (F8) and are saved like any other status (F9). Jasper's idea, Dec 9.
 **Why:** It makes handing over an order part of the app and adds some fun. The new status means orders aren't handed over twice.
 **Other options:** Order stays READY after pickup; build it before finishing the F8/F9 Musts (not chosen, because Musts come first).
+
+## D34: Save the Meow Pop base on each order line; save automatically on close
+**Decided:** The `LINE` save record gets a new field, **base**, right after size (empty for every item except Build your Meow Pop). The window saves the whole shop (menu, add-ons, orders, next order number) when it is closed; only if saving fails does it ask "Close without saving?". The Menu Setup button is renamed **Save shop**, since it now saves orders too. Saved orders keep the price agreed at submit, even if the menu price changed later. Jasper agreed, Dec 9 (F9).
+**Why:** Without the base field, a loaded Meow Pop order would forget which base the customer chose. Saving on close means a forgotten Save click can't lose the day's orders.
+**Other options:** Leave base out of the file (the base is lost); ask "Save before closing?" every time.
+
+## D35: Pickup counter lists waiting customers A to Z
+**Decided:** On the Pickup tab, the waiting customers (one ticket per READY order) are sorted A to Z by name, while READY orders on the left stay oldest first. The sorting lives in `Shop.getWaitingCustomers`. A READY order only becomes PICKED_UP at the pickup counter; the queue's Advance button still stops at READY. `Shop.getReadyCount` was renamed `getCompletedCount`, since it now counts READY and PICKED_UP orders. Jasper chose this, Dec 9 (F10).
+**Why:** If both lists were in the same order, staff could match them without reading the ticket number. Sorting by name makes them check the number, the way a real counter works.
+**Other options:** Same order as the READY list (not chosen; the matching would be trivial).
+
+## D36: The player chooses to play as Customer or Staff
+**Decided:** The app opens on a start screen that asks "Who do you want to play as?" with **Play as Customer** and **Play as Staff**. Each role's screen has a **Switch role** button back to the start, so the instructor can still reach every required feature (F11). Later, playing as Staff becomes a timed shift with computer customers whose orders go through the same `Shop` rules (F12), and playing as Customer has the computer act as staff, moving your order to READY by itself (F13). Jasper chose this, Dec 9.
+**Why:** Jasper wanted the app to feel like a game. Keeping a human Customer role means the required order builder (build, edit, submit) is still used and tested.
+**Other options:** Computer makes every order and the player is only staff (not chosen: it would drop the required order builder); keep the two plain tabs.
+
+## D37: Bubbly main menu with running kittens
+**Decided:** The main menu gets a darker roast-brown background, a rounded cream card with a big round title font, and puffy pill-shaped buttons. Seven cartoon kittens (ginger, grey, white, peach, smoky blue-grey, cocoa) run around the menu and bounce off the edges. On the Customer and Staff screens, every 20–45 seconds a ginger kitten chases a grey one across the bottom of the window and off the screen. The kittens are drawn with circles and triangles, so there are no image files to ship. Jasper's idea, Dec 9.
+**Why:** It makes the app feel cozy and fun, like a cat cafe. Chases are rare and short, and the layer they run on ignores clicks, so they don't get in the way of ordering or staff work.
+**Other options:** Kittens in a banner strip at the top of every screen (more distracting); picture files of cats (more files to keep track of).

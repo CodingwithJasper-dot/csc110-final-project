@@ -17,6 +17,11 @@ public class Theme {
     public static final Color MOCHA = new Color(120, 80, 52);
     public static final Color ESPRESSO = new Color(66, 40, 24);
 
+    // The bubbly main menu: a darker roast-brown background and round, bold fonts.
+    // (If Comic Sans MS is missing, Java uses its normal font instead.)
+    public static final Color ROAST = new Color(110, 70, 44);
+    public static final Font BUBBLE_TITLE_FONT = new Font("Comic Sans MS", Font.BOLD, 52);
+    public static final Font BUBBLE_BUTTON_FONT = new Font("Comic Sans MS", Font.BOLD, 20);
     public static final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 24);
     public static final Font SECTION_FONT = new Font("SansSerif", Font.BOLD, 15);
     public static final Font ITEM_FONT = new Font("SansSerif", Font.PLAIN, 13);

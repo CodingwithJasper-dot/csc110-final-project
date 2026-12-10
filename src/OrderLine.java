@@ -64,6 +64,12 @@ public class OrderLine {
         locked = true;
     }
 
+    // Used only by ShopFile when loading: puts back the price that was agreed at submit.
+    public void lockPriceAt(int agreedPrice) {
+        agreedLinePrice = agreedPrice;
+        locked = true;
+    }
+
     // e.g. "2 x Meowgantic Meotte (Latte) + Oat Milk — $11.50" or "1 x Meow Pop Build your Meow Pop (Green Tea) — $6.99".
     // A chosen base says more than the item's description, so it takes its place in the brackets.
     public String getDescription() {

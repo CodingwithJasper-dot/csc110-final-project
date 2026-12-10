@@ -181,6 +181,7 @@ Works out its own line price (D4) and keeps the agreed price once locked (D16).
 | `int getUnitPrice()` | `item.getPriceForSize(size)` + each add-on's price |
 | `int getLinePrice()` | if locked: `agreedLinePrice`; else `getUnitPrice() * quantity` |
 | `void lockPrice()` | copies `getLinePrice()` into `agreedLinePrice` and sets `locked` |
+| `void lockPriceAt(int agreedPrice)` | used only by `ShopFile` when loading: puts back the saved agreed price and sets `locked` |
 | `String getDescription()` | "2 x Meowgantic Meotte + Oat Milk — $11.50", or "... Build your Meow Pop (Green Tea) ..." for lists and receipts (also `toString`) |
 | `String getItemText()` | "2 x Meowgantic Meotte (Latte)": quantity, size and item only (the customer receipt puts the price and add-ons beside and under it) |
 
@@ -204,11 +205,11 @@ Only Build your Meow Pop has it set. `Shop.checkLine` rejects a line for a `need
 **CSC110 concepts shown:** `String` arrays, `if/else`, static helper methods, building a `String`.
 
 ### `Order` — model
-**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text. (Built so far, F2–F6: the lines, line methods, `getTotal`, number, status, `isDraft`, `submit`, `getNextStatus`, `advanceStatus` and `toString`. F7 added `getReceiptText`; the loading constructor comes in F9.)
+**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text. (Built so far, F2–F6: the lines, line methods, `getTotal`, number, status, `isDraft`, `submit`, `getNextStatus`, `advanceStatus` and `toString`. F7 added `getReceiptText`; F9 added the loading constructor; F10 added `PICKED_UP`, `markPickedUp` and `isCompleted`.)
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
-| `DRAFT`, `SUBMITTED`, `PREPARING`, `READY` | `public static final String` | statuses |
+| `DRAFT`, `SUBMITTED`, `PREPARING`, `READY`, `PICKED_UP` | `public static final String` | statuses (PICKED_UP only from the pickup counter, D33) |
 | `number` | `int` | 0 while a draft; 1001+ after submit (D6) |
 | `status` | `String` | one of the constants |
 | `lines` | `ArrayList<OrderLine>` | |
@@ -225,6 +226,8 @@ Only Build your Meow Pop has it set. `Shop.checkLine` rejects a line for a `need
 | `String getCustomerName()` | "" for a draft (D31) |
 | `String getNextStatus()` | SUBMITTED→PREPARING, PREPARING→READY; `""` for READY or DRAFT |
 | `void advanceStatus()` | status = `getNextStatus()` (only called by `Shop` after checking it isn't `""`) |
+| `void markPickedUp()` | status → PICKED_UP (only called by `Shop.pickUp` after its checks) |
+| `boolean isCompleted()` | READY or PICKED_UP (both count in the sales summary) |
 | `String toString()` | queue heading: number, customer name, status, total |
 | `String getReceiptText()` | shop name, number, customer name, status, each line (item text + agreed price, add-ons under it), total; plain text 40 letters wide so prices line up (the UI shows it with `Theme.receipt` in a pop-up: staff "Show receipt" and the customer after submit) |
 
@@ -277,9 +280,11 @@ Every method that can fail returns `""` for OK or an error message (D15).
 | `String advanceOrder(int number)` | order must exist and `getNextStatus()` isn't `""` |
 | `Order findOrder(int number)` | `null` if not found |
 | `ArrayList<Order> getOrdersWithStatus(String status)` | filter, oldest first |
-| `int getReadyCount()` / `int getSalesTotal()` | READY orders only, each counted once |
+| `int getCompletedCount()` / `int getSalesTotal()` | completed (READY or PICKED_UP) orders only, each counted once |
+| `String pickUp(int orderNumber, int ticketNumber)` | F10: order must be READY and the ticket must match (else `WRONG_CUSTOMER`, "This isn't mine!"); then → PICKED_UP |
+| `ArrayList<Order> getWaitingCustomers()` | READY orders sorted A to Z by customer name (insertion with a `while` loop) |
 | **Used only by `ShopFile`** | |
-| `addLoadedMenuItem(MenuItem)`, `addLoadedAddOn(AddOn)`, `addLoadedOrder(Order)`, `getNextOrderNumber()`, `setNextOrderNumber(int)` | put saved data back without re-running submit rules |
+| `addLoadedMenuItem(MenuItem)`, `addLoadedAddOn(AddOn)`, `addLoadedOrder(Order)`, `getNextOrderNumber()`, `setLoadedNextOrderNumber(int)` | put saved data back without re-running submit rules; `addLoadedOrder` also raises `nextOrderNumber` above the order's number so it is never reused |
 | `private String checkPrice(int price)` / `private String checkName(String name)` | shared helpers |
 
 **CSC110 concepts shown:** manager class holding several `ArrayList`s, searching a list with a loop, returning `null`, validation with `if/else`, methods calling helper methods.
@@ -301,14 +306,19 @@ All marked `// BEYOND CSC110:` (they `extend JFrame`/`JPanel` and use listeners)
 | Class | Responsibility |
 |---|---|
 | `Main` | `main` creates the `Shop`, calls `ShopFile.load`, opens `MainWindow` |
-| `MainWindow` (JFrame) | Two tabs: Customer, Staff (D1). **Save** button; saves on window close |
+| `StartPanel` | F11 (D36, D37): the bubbly main menu. On a dark roast-brown background, seven `Kitten`s run around and bounce off the edges (a Swing `Timer`); a rounded cream card on top holds a big "Welcome to Java Nook" title and tagline, "Who do you want to play as?" with **Play as Customer** and **Play as Staff** buttons (call `MainWindow.showRole`), and **Quit** (calls `MainWindow.saveAndExit`, so it saves first) |
+| `MainWindow` (JFrame) | Starts on `StartPanel` (F11, D36), then shows the Customer or Staff screen (a `CardLayout`), each with a "Playing as" bar and a **← Main menu** button. Saves the whole shop when the window is closed; if saving fails it asks "Close without saving?" (D34) |
 | `CustomerPanel` | Menu board (`MenuBoardPanel`, a row of compact add-on cards at its bottom) on the left; at the top right a small floating box (350 x 460) styled as a paper receipt (item left, price right, long names wrapped, add-ons indented, dashed line between lines; click one to change or remove it), with the big total and "Go to checkout" under it. After an item is added it asks "Add another item" or "Continue to checkout" (checkout = order box retitled for checking; Submit comes in F5, D28). Reloads the menu each time the tab opens |
 | `ItemDialog` (JDialog) | Pop-up for one item: size (hidden for one-size items), base (Meow Pop only), add-on checkboxes, big "How many?" strip with - and +. New line: Add to order; existing line: Update / Remove. Calls `Shop.addLine` / `editLine` / `removeLine` and shows their errors |
-| `StaffPanel` | Holds two inner tabs: `MenuSetupPanel` and `OrderQueuePanel` |
+| `StaffPanel` | Holds three inner tabs: `MenuSetupPanel`, `OrderQueuePanel` and `PickupPanel` |
 | `MenuBoardPanel` | The customer's menu: one card per section, a button per item ("Meotte (Latte) — $4.00"); unavailable items greyed out; clicking calls `CustomerPanel.itemClicked` (opens an `ItemDialog`). Below: three cards listing every add-on and price by kind |
 | `Theme` | Warm brown colors and fonts, plus `panel`, `border`, `button` helpers in that style (not a panel; UI-only) |
-| `MenuSetupPanel` | Add item (with optional plain name), add add-on, allow add-on on an item, change prices, mark available/unavailable, mark limited. **Save menu** button writes `data/shop.txt` with `ShopFile.save` (part of F9, done early) |
+| `Kitten` | D37: one cartoon kitten (UI only): position, speed, fur color; `move`, `bounceInside`, `isOffScreen`, and `draw` with circles and triangles, flipped to face the way it runs |
+| `BubbleButton` (JButton) | D37: puffy pill-shaped button with a shadow, a shine, and a lighter color under the mouse (main menu) |
+| `ChaseLayer` | D37: clear layer on the window's glass pane. On the Customer and Staff screens, every 20–45 seconds a ginger kitten chases a grey one across the bottom and off the screen. Never takes clicks |
+| `MenuSetupPanel` | Add item (with optional plain name), add add-on, allow add-on on an item, change prices, mark available/unavailable, mark limited. **Save shop** button writes the menu, add-ons and orders to `data/shop.txt` with `ShopFile.save` |
 | `OrderQueuePanel` | List orders with their name and lines (filter by status), find by number, Advance, show receipt pop-up, sales summary |
+| `PickupPanel` | F10 (D33): READY orders (oldest first) on the left, waiting customers' tickets (name + order number, A to Z) on the right, **Hand over** button. Wrong match: customer says "This isn't mine! 😠" (or `>:(` if the font can't draw it). Right match: "Thank you!" then staff "No problem! Please come again!" |
 
 ## Where the rules live
 | Rule | Class.method |
@@ -329,7 +339,8 @@ All marked `// BEYOND CSC110:` (they `extend JFrame`/`JPanel` and use listeners)
 | Order numbers from 1001, never reused (D6) | `Shop.submitDraft` + `nextOrderNumber` saved in file |
 | Submitted order can't be edited or re-submitted | `Shop` only edits `draft`; `submitDraft` replaces it with a new draft |
 | Status one step forward only (D5) | `Order.getNextStatus`, checked in `Shop.advanceOrder` |
-| Sales = READY orders only, each once | `Shop.getReadyCount` / `getSalesTotal` |
+| Sales = completed (READY or PICKED_UP) orders only, each once | `Order.isCompleted`, `Shop.getCompletedCount` / `getSalesTotal` |
+| Pickup only for a READY order handed to the matching ticket (D33) | `Shop.pickUp` |
 | Items never deleted (D8) | `Shop` has no remove method for menu items |
 
 ## Save file format
@@ -345,8 +356,8 @@ ADDON|Mango|75|Popping boba
 ITEM|Meotte|400|Cat|Coffee|true|false|false|Latte|Oat Milk,Extra Shot,Vanilla Syrup
 ITEM|Cookie|100|Bakery|Bakery|true|false|false||
 ORDER|1001|READY|Jasper
-LINE|Meotte|Meowgantic|2|1150|Oat Milk
-LINE|Cookie|One Size|1|100|
+LINE|Meotte|Meowgantic||2|1150|Oat Milk
+LINE|Cookie|One Size||1|100|
 ```
 | Record | Fields |
 |---|---|
@@ -354,4 +365,4 @@ LINE|Cookie|One Size|1|100|
 | `ADDON` | name, price, kind |
 | `ITEM` | name, base price, size set, section, available, limited, needs base (D25), plain name (D27, may be empty), allowed add-on names |
 | `ORDER` | number, status, customer name (D31) |
-| `LINE` | item name, size, quantity, agreed line price, add-on names (belongs to the `ORDER` above it) |
+| `LINE` | item name, size, base (D34; empty except for Build your Meow Pop), quantity, agreed line price, add-on names (belongs to the `ORDER` above it) |

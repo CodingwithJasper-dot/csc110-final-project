@@ -7,6 +7,7 @@ public class Order {
     public static final String SUBMITTED = "SUBMITTED";
     public static final String PREPARING = "PREPARING";
     public static final String READY = "READY";
+    public static final String PICKED_UP = "PICKED_UP";
     // How many letters wide a receipt is; prices end at this column.
     private static final int RECEIPT_WIDTH = 40;
 
@@ -21,6 +22,14 @@ public class Order {
         number = 0;
         status = DRAFT;
         customerName = "";
+    }
+
+    // Used only by ShopFile when loading a saved order. Its lines are added after, one by one.
+    public Order(int number, String status, String customerName) {
+        lines = new ArrayList<OrderLine>();
+        this.number = number;
+        this.status = status;
+        this.customerName = customerName;
     }
 
     public ArrayList<OrderLine> getLines() {
@@ -76,7 +85,8 @@ public class Order {
     }
 
     // The status this order moves to next (D5): one step forward only.
-    // Returns "" when there is no next step (a DRAFT is submitted instead, and READY is the last step).
+    // Returns "" when there is no next step (a DRAFT is submitted instead, and READY is the last step
+    // in the queue; a READY order only becomes PICKED_UP at the pickup counter).
     public String getNextStatus() {
         if (status.equals(SUBMITTED)) {
             return PREPARING;
@@ -90,6 +100,16 @@ public class Order {
     // Only Shop calls this, after checking getNextStatus() isn't "".
     public void advanceStatus() {
         status = getNextStatus();
+    }
+
+    // Only Shop calls this, after checking the order is READY and went to the right customer (D33).
+    public void markPickedUp() {
+        status = PICKED_UP;
+    }
+
+    // READY and PICKED_UP orders are both finished, so both count in the sales summary.
+    public boolean isCompleted() {
+        return status.equals(READY) || status.equals(PICKED_UP);
     }
 
     // The heading of an order in the staff queue, e.g. "Order 1001  |  Jasper  |  SUBMITTED  |  $11.50".

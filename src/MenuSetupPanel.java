@@ -239,7 +239,7 @@ public class MenuSetupPanel extends JPanel {
         buttons.add(addOnPriceButton);
         buttons.add(availableButton);
         buttons.add(limitedButton);
-        JButton saveButton = new JButton("Save menu");
+        JButton saveButton = new JButton("Save shop");
         saveButton.addActionListener(e -> saveClicked());
         buttons.add(saveButton);
         return buttons;
@@ -247,12 +247,12 @@ public class MenuSetupPanel extends JPanel {
 
     // ---------- What each button does ----------
 
-    // Writes the menu and add-ons to the save file so they are back next time the app opens.
+    // Writes the menu, add-ons and orders to the save file so they are back next time the app opens.
     // (Changes already show on the Customer tab without saving: both tabs share the one Shop.)
     private void saveClicked() {
         String error = ShopFile.save(shop, Main.SAVE_PATH);
         if (error.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Menu saved.", "Saved", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Menu and orders saved.", "Saved", JOptionPane.INFORMATION_MESSAGE);
         } else {
             showError(error);
         }

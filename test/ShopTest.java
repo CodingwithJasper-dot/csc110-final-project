@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 
 // Tests for the rules in Shop: menu setup (F1), order lines (F2, F4), submitting an order (F5)
-// the order queue (F6) and the sales summary (F8).
+// the order queue (F6), the sales summary (F8) and the pickup counter (F10).
 public class ShopTest {
 
     @Test
@@ -234,7 +234,7 @@ public class ShopTest {
         shop.advanceOrder(second);
         shop.advanceOrder(second);
         shop.advanceOrder(third);
-        assertEquals(2, shop.getReadyCount());
+        assertEquals(2, shop.getCompletedCount());
         int expected = shop.findOrder(first).getTotal() + shop.findOrder(second).getTotal();
         assertEquals(expected, shop.getSalesTotal());
     }
@@ -247,7 +247,46 @@ public class ShopTest {
         shop.advanceOrder(number);
         int firstLook = shop.getSalesTotal();
         assertEquals(firstLook, shop.getSalesTotal());
-        assertEquals(1, shop.getReadyCount());
-        assertEquals(1, shop.getReadyCount());
+        assertEquals(1, shop.getCompletedCount());
+        assertEquals(1, shop.getCompletedCount());
+    }
+
+    @Test
+    void pickUpRejectsWrongCustomer() {
+        Shop shop = makeOrderingShop();
+        int first = makeReadyOrder(shop);
+        int second = makeReadyOrder(shop);
+        assertNotEquals("", shop.pickUp(first, second));
+        assertEquals(Order.READY, shop.findOrder(first).getStatus());
+    }
+
+    @Test
+    void pickUpMovesReadyOrderToPickedUp() {
+        Shop shop = makeOrderingShop();
+        int ready = makeReadyOrder(shop);
+        int notReady = submitLatteOrder(shop);
+        assertNotEquals("", shop.pickUp(notReady, notReady));
+        assertEquals("", shop.pickUp(ready, ready));
+        assertEquals(Order.PICKED_UP, shop.findOrder(ready).getStatus());
+        assertNotEquals("", shop.pickUp(ready, ready));
+    }
+
+    @Test
+    void salesSummaryCountsPickedUpOrders() {
+        Shop shop = makeOrderingShop();
+        int pickedUp = makeReadyOrder(shop);
+        int ready = makeReadyOrder(shop);
+        shop.pickUp(pickedUp, pickedUp);
+        assertEquals(2, shop.getCompletedCount());
+        int expected = shop.findOrder(pickedUp).getTotal() + shop.findOrder(ready).getTotal();
+        assertEquals(expected, shop.getSalesTotal());
+    }
+
+    // Submits a latte order and advances it twice, so it is READY. Returns its number.
+    private int makeReadyOrder(Shop shop) {
+        int number = submitLatteOrder(shop);
+        shop.advanceOrder(number);
+        shop.advanceOrder(number);
+        return number;
     }
 }

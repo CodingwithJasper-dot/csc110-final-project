@@ -134,3 +134,14 @@ You'll use these in your write-up and slides. Template:
   at 0 on every call, and the method only reads the orders. If the total were a field that grew on each
   click, it would double.
 - **Next:** F9 save/load, then F10 pickup counter.
+
+## 2026-12-09 — F9 Save/load, F10 Pickup counter, F11 main menu + kittens
+- **Goal:** Save and reopen everything; staff hand READY orders to the right customer; make the app feel like a game.
+- **What I asked for:** F9 save/load (I agreed to save the Meow Pop base on each line and to save automatically on close, D34). F10 pickup counter as planned in D33. Then a timed game where the computer makes customer orders and I play the staff.
+- **How I steered / corrected Claude:**
+  - For the waiting-customer list, I picked sorting A to Z instead of the same order as the READY list, so staff have to read the ticket number (D35).
+  - Claude warned that computer-only customers would drop the required order builder, so I changed my idea: **the player chooses to be Customer or Staff** (D36). The timed staff shift (F12) and computer staff (F13) are saved for later.
+  - I asked for a **main menu that welcomes the player to Java Nook**, then for it to look **more bubbly** with a **darker brown** and **kittens running around**. After that I asked for **more cats** (seven now), plus kittens that **chase each other across the Customer and Staff screens now and then** (D37).
+  - At checkpoint I had the sample orders reset to READY / PREPARING / SUBMITTED, so the instructor has orders to test.
+- **What I learned:** The pickup matching rule lives in `Shop.pickUp`, so it is tested without the GUI. The queue's Advance button stops at READY because `getNextStatus()` returns `""` for READY. One `Kitten` class plus an `ArrayList` means adding cats is just more `kittens.add(...)` lines.
+- **Next:** confirm the final deadline; then the concept map, write-up and demo prep, or F12 (timed staff shift) if there's time.

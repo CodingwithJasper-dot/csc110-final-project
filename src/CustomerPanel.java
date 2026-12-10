@@ -47,7 +47,7 @@ public class CustomerPanel extends JPanel {
         refresh();
     }
 
-    // Reloads the menu board and the order. MainWindow calls this whenever the Customer tab is opened,
+    // Reloads the menu board and the order. MainWindow calls this whenever the Customer screen is shown,
     // so staff changes (new items, prices, availability) show up here.
     public void refresh() {
         menuBoard.refresh();

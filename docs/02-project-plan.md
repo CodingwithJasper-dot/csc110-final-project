@@ -13,7 +13,7 @@
 | Move orders submitted → preparing → ready with documented rules | F6 Order queue | Must |
 | Find an order by number, filter queue by status | F6 find + filter | Must |
 | View a receipt | F7 Receipt | Must |
-| Sales summary: completed count + sales total, ready orders, each once | F8 Sales summary | Must |
+| Sales summary: completed count + sales total, ready orders, each once | F8 Sales summary (READY and PICKED_UP count as completed, D33) | Must |
 | Save and reopen menu, orders, selections, agreed prices, statuses | F9 Save/load + sample data | Must |
 | Data in classes/objects + `ArrayList`s, kept consistent | `Shop` manager class owns the lists (all features) | Must |
 | Reject bad input with clear messages | F4 messages shown in pop-up dialogs | Must |
@@ -42,7 +42,7 @@
 - **No deleting menu items (D8):** staff mark items unavailable instead.
 - **Limits:** quantity 1–20. Menu item base prices more than $0 and at most $50. Add-on prices $0.50 to $7.00 (D20). Menu item and add-on names
   must be filled in and unique, ignoring capitals. An order with no lines can't be submitted.
-- **Sales summary:** counts only READY orders. Total = sum of their agreed order totals, each order once.
+- **Sales summary:** counts only completed orders (READY, or PICKED_UP after F10). Total = sum of their agreed order totals, each order once.
 - **Saving:** the app loads `data/` at startup. It saves when you click **Save** and when you close the window.
 
 ## Starting menu (goes in the sample data file)
@@ -69,17 +69,20 @@
 - [x] **F6 Order queue:** list submitted orders, advance status one step, filter by status, find by number
 - [x] **F7 Receipt:** order number, status, each line (item, size, add-ons, quantity, price), total
 - [x] **F8 Sales summary:** READY order count and sales total
-- [ ] **F9 Save/load:** menu, add-ons, orders, lines, agreed prices, statuses, customer names (D31), next order number,
+- [x] **F9 Save/load:** menu, add-ons, orders, lines, agreed prices, statuses, customer names (D31), next order number,
       plus a sample data file in `data/`
 ### Should (makes it good)
-- [ ] Clear message if a save file is missing or a line is broken (start with what loaded, don't crash)
-- [ ] Queue shows the oldest orders first, so staff make them in order
-- [ ] Menu sections (D13): each item has a section, and the menu is grouped by it
-- [ ] **F10 Pickup counter (D33):** staff Pickup tab: click a READY order, then a waiting customer (name + order number on their ticket). Wrong match: "This isn't mine! 😠". Right match: "Thank you!" then "No problem! Please come again!", and the order becomes PICKED_UP. Build after F8 and F9
+- [x] Clear message if a save file is missing or a line is broken (start with what loaded, don't crash)
+- [x] Queue shows the oldest orders first, so staff make them in order
+- [x] Menu sections (D13): each item has a section, and the menu is grouped by it
+- [x] **F10 Pickup counter (D33):** staff Pickup tab: click a READY order, then a waiting customer (name + order number on their ticket). Wrong match: "This isn't mine! 😠". Right match: "Thank you!" then "No problem! Please come again!", and the order becomes PICKED_UP. Build after F8 and F9
+- [x] **F11 Choose your role (D36):** a main menu welcomes the player to Java Nook and asks "Play as Customer" or "Play as Staff"; a ← Main menu button goes back to it, so every feature can still be tested
+- [ ] **F12 Timed staff shift (D36):** as Staff, computer customers arrive every few seconds with realistic orders (made with the same `Shop` rules); a countdown clock and a score at the end
+- [ ] **F13 Computer staff (D36):** as Customer, the computer plays the staff: your order moves SUBMITTED → PREPARING → READY by itself, then you are called to pick it up
 ### Could (stretch)
 - [ ] Best-selling item in the sales summary (my proposal's stretch goal)
 - [ ] Staff can cancel a SUBMITTED order (cancelled orders don't count in sales)
-- [ ] Cozy brown boba + cat theme, with a banner of three cats running and playing at the top of the window (Jasper's idea, Dec 9; after all Musts)
+- [x] Cozy brown boba + cat theme (D37): bubbly main menu with seven kittens running around, and two kittens chasing each other across the Customer and Staff screens now and then (Jasper's idea, Dec 9)
 
 ## Build order
 | When | Build | Done? |
@@ -126,3 +129,4 @@
 | 16 | Move two orders to READY, leave one PREPARING; open the sales summary | Count = 2, total = those two orders' totals only. Viewing it twice doesn't double anything | ✅ |
 | 17 | Close the app and reopen it; submit a new order | Menu, orders, prices, statuses all back. New order gets the next number (not reused) | ☐ |
 | 18 | Fresh download: run `bash run.sh` | App opens with the sample menu and sample orders | ☐ |
+| 19 | Staff: advance order 1002 to READY. Pickup tab: give order 1001 to Ana, then to Jasper | Ana: "This isn't mine!" + angry face. Jasper: "Thank you!", staff "No problem! Please come again!"; 1001 leaves the Pickup tab, queue shows PICKED_UP, sales summary still counts it | ☐ |

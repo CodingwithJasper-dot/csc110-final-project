@@ -2,9 +2,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.Test;
 
-// Tests that the menu survives a save -> load round trip, and that a missing file doesn't crash.
+// Tests that the menu and orders survive a save -> load round trip, and that a missing file doesn't crash.
 public class ShopFileTest {
     private static final String TEST_PATH = "out/test-shop.txt";
 
@@ -43,6 +45,51 @@ public class ShopFileTest {
         assertEquals("", ShopFile.load(shop, "data/shop.txt"));
         assertEquals(25, shop.getMenuItems().size());
         assertEquals(15, shop.getAddOns().size());
+        assertEquals(3, shop.getOrders().size());
+    }
+
+    @Test
+    void ordersKeepAgreedPricesStatusAndNameAfterSaveAndLoad() {
+        Shop shop = new Shop();
+        shop.addAddOn("Mango", 75, AddOn.POPPING_BOBA);
+        shop.addMenuItem("Meow Pop", 699, SizeSet.BOBA, "Boba", true, "");
+        shop.findMenuItem("Meow Pop").setNeedsBase(true);
+        shop.allowAddOn("Meow Pop", "Mango");
+        ArrayList<String> mango = new ArrayList<String>();
+        mango.add("Mango");
+        assertEquals("", shop.addLine("Meow Pop", "Meow BOOM!", "Green Tea", mango, 2));
+        assertEquals("", shop.submitDraft("Jasper"));
+        int agreedTotal = shop.findOrder(1001).getTotal();
+        shop.advanceOrder(1001);
+        shop.changeItemPrice("Meow Pop", 999);
+        assertEquals("", ShopFile.save(shop, TEST_PATH));
+
+        Shop loaded = new Shop();
+        assertEquals("", ShopFile.load(loaded, TEST_PATH));
+        Order order = loaded.findOrder(1001);
+        assertEquals(Order.PREPARING, order.getStatus());
+        assertEquals("Jasper", order.getCustomerName());
+        assertEquals(agreedTotal, order.getTotal());
+        OrderLine line = order.getLine(0);
+        assertEquals("Meow BOOM!", line.getSize());
+        assertEquals("Green Tea", line.getBase());
+        assertEquals(2, line.getQuantity());
+        assertEquals("Mango", line.getAddOns().get(0).getName());
+    }
+
+    @Test
+    void nextOrderNumberSurvivesSaveAndLoad() {
+        Shop shop = new Shop();
+        shop.addMenuItem("Cookie", 100, SizeSet.NONE, "Bakery", true, "");
+        shop.addLine("Cookie", "One Size", "", new ArrayList<String>(), 1);
+        shop.submitDraft("Ana");
+        assertEquals("", ShopFile.save(shop, TEST_PATH));
+
+        Shop loaded = new Shop();
+        ShopFile.load(loaded, TEST_PATH);
+        loaded.addLine("Cookie", "One Size", "", new ArrayList<String>(), 1);
+        assertEquals("", loaded.submitDraft("Ben"));
+        assertEquals(1002, loaded.getLatestOrder().getNumber());
     }
 
     @Test
