@@ -141,6 +141,8 @@ whether it is available, and which add-ons it allows.
 | `section` | `String` | one of `SECTIONS` |
 | `available` | `boolean` | unavailable items can't be added or submitted |
 | `limited` | `boolean` | a special offer; only a label, still orderable (D22). Starts false |
+| `description` | `String` | the plain name, e.g. "Latte" for Meotte; "" if the name already says it (D27). `getDescription()` / `setDescription(String)` |
+| `needsBase` | `boolean` | true only for Build your Meow Pop (D25); `needsBase()` / `setNeedsBase(boolean)`. Starts false |
 | `allowedAddOns` | `ArrayList<AddOn>` | empty for bakery, bowls, energy drinks |
 | `SECTIONS` | `public static final String[]` | "Coffee", "Energy & Refreshers", "Bakery", "Fruit Bowls", "Boba", "Holiday" |
 
@@ -151,7 +153,8 @@ whether it is available, and which add-ons it allows.
 | `void allowAddOn(AddOn addOn)` | adds to `allowedAddOns` |
 | `boolean allowsAddOn(AddOn addOn)` | is it in the allowed list? |
 | `int getPriceForSize(String size)` | `basePrice` + `SizeSet.getUpcharge(sizeSet, size)` |
-| `toString()` | "Latte — $4.00" (adds "(limited)" and "(unavailable)" when needed) |
+| `String getDisplayName()` | "Meotte (Latte)", or just "Cookie" with no description (D27) |
+| `toString()` | "Meotte (Latte) — $4.00" (adds "(limited)" and "(unavailable)" when needed) |
 
 **CSC110 concepts shown:** `ArrayList` of objects, object references, `boolean` field, calling another class's method.
 
@@ -171,17 +174,17 @@ Works out its own line price (D4) and keeps the agreed price once locked (D16).
 
 | Method | Purpose |
 |---|---|
-| `OrderLine(MenuItem item, String size, ArrayList<AddOn> addOns, int quantity)` constructor | a new, unlocked line |
-| `OrderLine(..., int agreedLinePrice)` constructor | used only by `ShopFile` to rebuild a locked line |
+| `OrderLine(MenuItem item, String size, String base, ArrayList<AddOn> addOns, int quantity)` constructor | a new, unlocked line (`base` is "" except for Build your Meow Pop) |
+| `OrderLine(..., int agreedLinePrice)` constructor | (F9) used only by `ShopFile` to rebuild a locked line |
 | getters | |
 | `int getUnitPrice()` | `item.getPriceForSize(size)` + each add-on's price |
 | `int getLinePrice()` | if locked: `agreedLinePrice`; else `getUnitPrice() * quantity` |
 | `void lockPrice()` | copies `getLinePrice()` into `agreedLinePrice` and sets `locked` |
-| `String getDescription()` | "2 x Meowgantic Latte + Oat Milk — $11.50" for lists and receipts |
+| `String getDescription()` | "2 x Meowgantic Meotte + Oat Milk — $11.50", or "... Build your Meow Pop (Green Tea) ..." for lists and receipts (also `toString`) |
 
 **CSC110 concepts shown:** method overloading (two constructors), for-each loop summing prices, `if/else`, references to other objects.
 
-### `BobaBase` — model (helper, to build in F2)
+### `BobaBase` — model (helper)
 **Responsibility:** Knows the bases a customer can pick for Build your Meow Pop (D25): Fruit Mix,
 Lemonade (Strawberry or Regular), Tea (Green or Black). The base never changes the price.
 
@@ -190,6 +193,7 @@ Lemonade (Strawberry or Regular), Tea (Green or Black). The base never changes t
 | `BASE_TYPES` (`public static final String[]`) | "Fruit Mix", "Lemonade", "Tea" (the first drop-down) |
 | `static String[] getFlavors(String type)` | Lemonade → {"Strawberry", "Regular"}; Tea → {"Green", "Black"}; Fruit Mix → {} (second drop-down hidden) |
 | `static String getBaseName(String type, String flavor)` | "Green Tea", "Strawberry Lemonade", "Regular Lemonade", "Fruit Mix" (what `OrderLine.base` stores) |
+| `static String getTypeOf(String baseName)` | "Green Tea" → "Tea" (so the screen can show a line's base again when you click it) |
 | `static boolean isBase(String name)` | true for one of the five full names |
 
 **How the app knows an item needs a base:** `MenuItem` gets a `boolean needsBase` field, saved as a new `ITEM` field.
@@ -198,7 +202,7 @@ Only Build your Meow Pop has it set. `Shop.checkLine` rejects a line for a `need
 **CSC110 concepts shown:** `String` arrays, `if/else`, static helper methods, building a `String`.
 
 ### `Order` — model
-**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text.
+**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text. (Built so far, F2: the lines, `getLines()`, line methods and `getTotal`. Number, status, submit and receipt come in F5–F7.)
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
@@ -249,7 +253,7 @@ Every method that can fail returns `""` for OK or an error message (D15).
 |---|---|
 | `Shop()` constructor | empty lists, new draft, `nextOrderNumber = 1001` |
 | **Menu (F1)** | |
-| `String addMenuItem(String name, int basePrice, String sizeSet, String section, boolean available)` | checks name, price, size set, section |
+| `String addMenuItem(String name, int basePrice, String sizeSet, String section, boolean available, String description)` | checks name, price, size set, section; description may be "" but can't contain `|` |
 | `String addAddOn(String name, int price, String kind)` | checks name, price, and kind |
 | `String allowAddOn(String itemName, String addOnName)` | both must exist; not already allowed |
 | `String changeItemPrice(String itemName, int newPrice)` / `changeAddOnPrice(...)` | checks price range |
@@ -258,10 +262,10 @@ Every method that can fail returns `""` for OK or an error message (D15).
 | `MenuItem findMenuItem(String name)` / `AddOn findAddOn(String name)` | ignores capitals; `null` if not found |
 | getters for the lists | |
 | **Draft (F2–F5)** | |
-| `String addLine(String itemName, String size, ArrayList<String> addOnNames, int quantity)` | runs `checkLine`, then adds |
-| `String editLine(int index, ...same...)` | runs `checkLine`, then replaces line `index` |
+| `String addLine(String itemName, String size, String base, ArrayList<String> addOnNames, int quantity)` | runs `checkLine`, then adds (`base` is "" except for Build your Meow Pop) |
+| `String editLine(int index, ...same...)` | runs `checkLine`, then replaces line `index` (the pop-up keeps the item fixed, D28; `Shop` would allow any part) |
 | `String removeLine(int index)` | index must exist |
-| `private String checkLine(...)` | item exists and available, size in its set, quantity 1–20, each add-on allowed and not repeated |
+| `private String checkLine(...)` | item exists and available, size in its set, quantity 1–20, base only (and always) on a `needsBase` item; then `checkAddOns`: each add-on exists, is allowed and not repeated |
 | `String submitDraft()` | at least one line, every item still available; then `draft.submit(nextOrderNumber)`, number + 1, add to `orders`, new draft |
 | `Order getDraft()`, `Order getLatestOrder()` | latest = last submitted, to show its number |
 | **Queue, receipt, sales (F6–F8)** | |
@@ -293,9 +297,12 @@ All marked `// BEYOND CSC110:` (they `extend JFrame`/`JPanel` and use listeners)
 |---|---|
 | `Main` | `main` creates the `Shop`, calls `ShopFile.load`, opens `MainWindow` |
 | `MainWindow` (JFrame) | Two tabs: Customer, Staff (D1). **Save** button; saves on window close |
-| `CustomerPanel` | Pick item / size / add-ons / quantity, add-edit-remove lines, live line prices + total, Submit |
+| `CustomerPanel` | Menu board (`MenuBoardPanel`) on the left; the order (click a line to change or remove it), big total and "Go to checkout" on the right. After an item is added it asks "Add another item" or "Continue to checkout" (checkout = order box retitled for checking; Submit comes in F5, D28). Reloads the menu each time the tab opens |
+| `ItemDialog` (JDialog) | Pop-up for one item: size (hidden for one-size items), base (Meow Pop only), add-on checkboxes, big "How many?" strip with - and +. New line: Add to order; existing line: Update / Remove. Calls `Shop.addLine` / `editLine` / `removeLine` and shows their errors |
 | `StaffPanel` | Holds two inner tabs: `MenuSetupPanel` and `OrderQueuePanel` |
-| `MenuSetupPanel` | Add item, add add-on, allow add-on on an item, change prices, mark available/unavailable |
+| `MenuBoardPanel` | The customer's menu: one card per section, a button per item ("Meotte (Latte) — $4.00"); unavailable items greyed out; clicking calls `CustomerPanel.itemClicked` (opens an `ItemDialog`). Below: three cards listing every add-on and price by kind |
+| `Theme` | Warm brown colors and fonts, plus `panel`, `border`, `button` helpers in that style (not a panel; UI-only) |
+| `MenuSetupPanel` | Add item (with optional plain name), add add-on, allow add-on on an item, change prices, mark available/unavailable, mark limited. **Save menu** button writes `data/shop.txt` with `ShopFile.save` (part of F9, done early) |
 | `OrderQueuePanel` | List orders (filter by status), find by number, Advance, show receipt pop-up, sales summary |
 
 ## Where the rules live
@@ -329,16 +336,16 @@ empty last field (no add-ons) isn't dropped.
 NEXT|1003
 ADDON|Oat Milk|75|Coffee extra
 ADDON|Mango|75|Popping boba
-ITEM|Latte|400|Cat|Coffee|true|false|Oat Milk,Extra Shot,Vanilla Syrup
-ITEM|Cookie|100|Bakery|Bakery|true|false|
+ITEM|Meotte|400|Cat|Coffee|true|false|false|Latte|Oat Milk,Extra Shot,Vanilla Syrup
+ITEM|Cookie|100|Bakery|Bakery|true|false|false||
 ORDER|1001|READY
-LINE|Latte|Meowgantic|2|1150|Oat Milk
+LINE|Meotte|Meowgantic|2|1150|Oat Milk
 LINE|Cookie|One Size|1|100|
 ```
 | Record | Fields |
 |---|---|
 | `NEXT` | next order number |
 | `ADDON` | name, price, kind |
-| `ITEM` | name, base price, size set, section, available, limited, allowed add-on names |
+| `ITEM` | name, base price, size set, section, available, limited, needs base (D25), plain name (D27, may be empty), allowed add-on names |
 | `ORDER` | number, status |
 | `LINE` | item name, size, quantity, agreed line price, add-on names (belongs to the `ORDER` above it) |

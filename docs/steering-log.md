@@ -64,3 +64,20 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** Menu content lives in the data file, so renaming drinks needed no Java. A new rule (like add-on
   price limits or limited items) means changing the model, the save file, and a test, not just the screen.
 - **Next:** Talk to my instructor about the deadline. Then F2: order builder with the Meow Pop base picker.
+
+## 2026-12-09 — F2 Order builder (+ F3 price rules)
+- **Goal:** Let customers build an order: lines with item, size, Meow Pop base, add-ons and quantity; live prices and total.
+- **What I asked for:** F2. When editing a line, I chose that everything can change (D26).
+- **How I steered / corrected Claude:** After trying it, I asked for a real **menu board** instead of an item drop-down,
+  in a warm cozy brown color, with each drink's plain name shown, e.g. "Meotte (Latte)" (D27; I approved Claude's
+  descriptions). I asked to **show all add-ons** to customers and make the **quantity** easy to see (checkboxes and a
+  big −/+ "How many?" strip). Then I redesigned ordering: I **removed the "Build a line" box**. Now you click an item,
+  choose its options in a pop-up, then pick **"Add another item" or "Continue to checkout"** (D28). I agreed to keep
+  add-ons and the base in the pop-up because the requirements need them, and that checkout only shows the order until F5.
+  I asked for a staff submit/save button. Claude explained that changes already reach the customer menu because both
+  tabs share one `Shop`, so we added a **Save menu** button instead (part of F9). I added Almond Milk and Caramel Syrup
+  add-ons from the Staff screen and chose to keep them in the sample menu. Claude warned me about the deadline and the
+  unfinished Musts more than once.
+- **What I learned:** Rules live in `Shop` (`checkLine`), so the screen can change completely without touching the
+  tests. Both tabs share one `Shop` object, so there's no need to "send" changes; saving writes them to the file.
+- **Next:** F5 Submit (makes checkout real), then F6–F9.

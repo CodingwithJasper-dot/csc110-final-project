@@ -1,18 +1,22 @@
 import java.util.ArrayList;
 
-// The manager: owns the menu and add-on lists and is the only class that checks rules.
+// The manager: owns the menu, the add-ons and the customer's draft order, and is the only class that checks rules.
 // Every method that can fail returns "" for OK, or a plain-English error message.
 public class Shop {
     public static final int MAX_PRICE = 5000;
     public static final int MIN_ADD_ON_PRICE = 50;
     public static final int MAX_ADD_ON_PRICE = 700;
+    public static final int MIN_QTY = 1;
+    public static final int MAX_QTY = 20;
 
     private ArrayList<MenuItem> menuItems;
     private ArrayList<AddOn> addOns;
+    private Order draft;
 
     public Shop() {
         menuItems = new ArrayList<MenuItem>();
         addOns = new ArrayList<AddOn>();
+        draft = new Order();
     }
 
     public ArrayList<MenuItem> getMenuItems() {
@@ -25,7 +29,9 @@ public class Shop {
 
     // ---------- Menu setup (F1) ----------
 
-    public String addMenuItem(String name, int basePrice, String sizeSet, String section, boolean available) {
+    // description says what the item is, e.g. "Latte" for Meotte. It can be "" (D27).
+    public String addMenuItem(String name, int basePrice, String sizeSet, String section, boolean available,
+                              String description) {
         String error = checkName(name);
         if (error.isEmpty()) {
             error = checkPrice(basePrice);
@@ -36,8 +42,13 @@ public class Shop {
         if (error.isEmpty() && !isSection(section)) {
             error = "Please pick a menu section.";
         }
+        if (error.isEmpty() && description.contains("|")) {
+            error = "The plain name can't contain the | character.";
+        }
         if (error.isEmpty()) {
-            menuItems.add(new MenuItem(name.trim(), basePrice, sizeSet, section, available));
+            MenuItem item = new MenuItem(name.trim(), basePrice, sizeSet, section, available);
+            item.setDescription(description.trim());
+            menuItems.add(item);
         }
         return error;
     }
@@ -132,6 +143,95 @@ public class Shop {
             }
         }
         return null;
+    }
+
+    // ---------- The customer's draft order (F2) ----------
+
+    public Order getDraft() {
+        return draft;
+    }
+
+    // Adds a line to the draft if it passes every rule. base is "" except for Build your Meow Pop.
+    public String addLine(String itemName, String size, String base, ArrayList<String> addOnNames, int quantity) {
+        String error = checkLine(itemName, size, base, addOnNames, quantity);
+        if (error.isEmpty()) {
+            draft.addLine(makeLine(itemName, size, base, addOnNames, quantity));
+        }
+        return error;
+    }
+
+    // Replaces line number index with a new line (any part can change), if it passes every rule.
+    public String editLine(int index, String itemName, String size, String base,
+                           ArrayList<String> addOnNames, int quantity) {
+        if (index < 0 || index >= draft.getLineCount()) {
+            return "Please select a line in your order first.";
+        }
+        String error = checkLine(itemName, size, base, addOnNames, quantity);
+        if (error.isEmpty()) {
+            draft.setLine(index, makeLine(itemName, size, base, addOnNames, quantity));
+        }
+        return error;
+    }
+
+    public String removeLine(int index) {
+        if (index < 0 || index >= draft.getLineCount()) {
+            return "Please select a line in your order first.";
+        }
+        draft.removeLine(index);
+        return "";
+    }
+
+    // The line rules: item exists and is available, size is in its set, quantity 1-20,
+    // a base only on Build your Meow Pop (and it needs one), add-ons allowed and not repeated.
+    private String checkLine(String itemName, String size, String base, ArrayList<String> addOnNames, int quantity) {
+        MenuItem item = findMenuItem(itemName);
+        if (item == null) {
+            return "Please pick a menu item.";
+        }
+        if (!item.isAvailable()) {
+            return "Sorry, " + item.getName() + " is not available right now.";
+        }
+        if (!SizeSet.hasSize(item.getSizeSet(), size)) {
+            return "The size \"" + size + "\" isn't offered for " + item.getName() + ".";
+        }
+        if (quantity < MIN_QTY || quantity > MAX_QTY) {
+            return "Quantity must be from " + MIN_QTY + " to " + MAX_QTY + ".";
+        }
+        if (item.needsBase() && !BobaBase.isBase(base)) {
+            return "Please pick a base for your Meow Pop.";
+        }
+        if (!item.needsBase() && !base.isEmpty()) {
+            return item.getName() + " doesn't have a base to pick.";
+        }
+        return checkAddOns(item, addOnNames);
+    }
+
+    // Each add-on must exist, be allowed on this item, and be chosen only once.
+    private String checkAddOns(MenuItem item, ArrayList<String> addOnNames) {
+        ArrayList<AddOn> chosen = new ArrayList<AddOn>();
+        for (String addOnName : addOnNames) {
+            AddOn addOn = findAddOn(addOnName);
+            if (addOn == null) {
+                return "There is no add-on called \"" + addOnName + "\".";
+            }
+            if (!item.allowsAddOn(addOn)) {
+                return addOn.getName() + " isn't allowed on " + item.getName() + ".";
+            }
+            if (chosen.contains(addOn)) {
+                return addOn.getName() + " is chosen more than once.";
+            }
+            chosen.add(addOn);
+        }
+        return "";
+    }
+
+    // Builds the line once checkLine has said it is OK.
+    private OrderLine makeLine(String itemName, String size, String base, ArrayList<String> addOnNames, int quantity) {
+        ArrayList<AddOn> addOnList = new ArrayList<AddOn>();
+        for (String addOnName : addOnNames) {
+            addOnList.add(findAddOn(addOnName));
+        }
+        return new OrderLine(findMenuItem(itemName), size, base, addOnList, quantity);
     }
 
     // ---------- Used only by ShopFile when loading ----------

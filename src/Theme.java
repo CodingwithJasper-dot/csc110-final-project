@@ -1,0 +1,46 @@
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.LayoutManager;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.border.TitledBorder;
+
+// The warm, cozy coffee-shop colors and fonts used on the customer screens, plus small helpers that
+// make panels, borders and buttons in that style, so every screen matches. (UI only: model classes never use it.)
+// BEYOND CSC110: Color and Font are Swing/AWT classes; new Color(r, g, b) mixes red, green and blue (0-255).
+public class Theme {
+    public static final Color CREAM = new Color(255, 246, 232);
+    public static final Color LATTE = new Color(236, 215, 186);
+    public static final Color CARAMEL = new Color(196, 132, 72);
+    public static final Color MOCHA = new Color(120, 80, 52);
+    public static final Color ESPRESSO = new Color(66, 40, 24);
+
+    public static final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 24);
+    public static final Font SECTION_FONT = new Font("SansSerif", Font.BOLD, 15);
+    public static final Font ITEM_FONT = new Font("SansSerif", Font.PLAIN, 13);
+
+    // A panel with a cream background.
+    public static JPanel panel(LayoutManager layout) {
+        JPanel panel = new JPanel(layout);
+        panel.setBackground(CREAM);
+        return panel;
+    }
+
+    // A thick mocha line with a bold mocha title.
+    public static TitledBorder border(String title) {
+        TitledBorder border = BorderFactory.createTitledBorder(BorderFactory.createLineBorder(MOCHA, 2), title);
+        border.setTitleFont(SECTION_FONT);
+        border.setTitleColor(MOCHA);
+        return border;
+    }
+
+    // A mocha button with cream text.
+    public static JButton button(String text) {
+        JButton button = new JButton(text);
+        button.setBackground(MOCHA);
+        button.setForeground(CREAM);
+        button.setFocusPainted(false);
+        return button;
+    }
+}

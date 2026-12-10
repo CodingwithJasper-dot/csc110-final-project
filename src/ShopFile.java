@@ -18,7 +18,7 @@ public class ShopFile {
             }
             for (MenuItem item : shop.getMenuItems()) {
                 out.println("ITEM|" + item.getName() + "|" + item.getBasePrice() + "|" + item.getSizeSet()
-                        + "|" + item.getSection() + "|" + item.isAvailable() + "|" + item.isLimited()
+                        + "|" + item.getSection() + "|" + item.isAvailable() + "|" + item.isLimited() + "|" + item.needsBase() + "|" + item.getDescription()
                         + "|" + joinNames(item.getAllowedAddOns()));
             }
             out.close();
@@ -66,13 +66,13 @@ public class ShopFile {
             shop.addLoadedAddOn(new AddOn(fields[1], price, fields[3]));
             return true;
         }
-        if (fields[0].equals("ITEM") && fields.length == 8) {
+        if (fields[0].equals("ITEM") && fields.length == 10) {
             return loadItem(shop, fields);
         }
         return false;
     }
 
-    // fields: ITEM, name, base price, size set, section, available, limited, allowed add-on names
+    // fields: ITEM, name, base price, size set, section, available, limited, needs base, what it is, allowed add-on names
     private static boolean loadItem(Shop shop, String[] fields) {
         int price = toNumber(fields[2]);
         if (price <= 0 || !SizeSet.isSizeSet(fields[3])) {
@@ -81,8 +81,10 @@ public class ShopFile {
         boolean available = fields[5].equals("true");
         MenuItem item = new MenuItem(fields[1], price, fields[3], fields[4], available);
         item.setLimited(fields[6].equals("true"));
-        if (!fields[7].isEmpty()) {
-            String[] addOnNames = fields[7].split(",");
+        item.setNeedsBase(fields[7].equals("true"));
+        item.setDescription(fields[8]);
+        if (!fields[9].isEmpty()) {
+            String[] addOnNames = fields[9].split(",");
             for (String addOnName : addOnNames) {
                 AddOn addOn = shop.findAddOn(addOnName);
                 if (addOn == null) {

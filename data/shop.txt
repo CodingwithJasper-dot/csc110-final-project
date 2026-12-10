@@ -11,27 +11,29 @@ ADDON|Cinnamon|50|Topping
 ADDON|Candy Cane Stick|50|Topping
 ADDON|Chocolate Chips|50|Topping
 ADDON|Powdered Sugar|50|Topping
-ITEM|Meotte|400|Cat|Coffee|true|false|Oat Milk,Extra Shot,Vanilla Syrup
-ITEM|Meowpuccino|400|Cat|Coffee|true|false|Oat Milk,Extra Shot,Vanilla Syrup
-ITEM|Meowcha|450|Cat|Coffee|true|false|Oat Milk,Extra Shot,Vanilla Syrup
-ITEM|Meowcano|300|Cat|Coffee|true|false|Oat Milk,Extra Shot,Vanilla Syrup
-ITEM|Berry Blast Energy|699|Cat|Energy & Refreshers|true|false|
-ITEM|Citrus Zing Energy|699|Cat|Energy & Refreshers|true|false|
-ITEM|Strawberry Lemonade Refresher|699|Cat|Energy & Refreshers|true|false|
-ITEM|Mango Dragonfruit Refresher|699|Cat|Energy & Refreshers|true|false|
-ITEM|Cinnamon Swirl Muffin|350|Bakery|Bakery|true|false|
-ITEM|Blueberry Muffin|350|Bakery|Bakery|true|false|
-ITEM|Banana Muffin|350|Bakery|Bakery|true|false|
-ITEM|Muffin Top|150|Bakery|Bakery|true|false|
-ITEM|Mini Cake|200|Bakery|Bakery|true|false|
-ITEM|Cookie|100|Bakery|Bakery|true|false|
-ITEM|Donut|200|Bakery|Bakery|true|false|
-ITEM|Mixed Fruit Bowl|300|Bowl|Fruit Bowls|true|false|
-ITEM|Classic Milk Tea|699|Boba|Boba|true|false|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
-ITEM|Taro Milk Tea|699|Boba|Boba|true|false|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
-ITEM|Brown Sugar Milk Tea|699|Boba|Boba|true|false|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
-ITEM|Matcha Milk Tea|699|Boba|Boba|true|false|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
-ITEM|Mango Green Tea|699|Boba|Boba|true|false|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
-ITEM|Build your Meow Pop|699|Boba|Boba|true|false|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
-ITEM|Holiday Hot Cocoa|350|Cat|Holiday|true|false|Marshmallows,Cinnamon,Candy Cane Stick,Chocolate Chips,Powdered Sugar
-ITEM|Hot Chocolate Bomb|1099|None|Holiday|true|true|
+ADDON|Almond Milk|75|Coffee extra
+ADDON|Caramel Syrup|50|Topping
+ITEM|Meotte|400|Cat|Coffee|true|false|false|Latte|Oat Milk,Extra Shot,Vanilla Syrup
+ITEM|Meowpuccino|400|Cat|Coffee|true|false|false|Cappuccino|Oat Milk,Extra Shot,Vanilla Syrup
+ITEM|Meowcha|450|Cat|Coffee|true|false|false|Mocha|Oat Milk,Extra Shot,Vanilla Syrup
+ITEM|Meowcano|300|Cat|Coffee|true|false|false|Americano|Oat Milk,Extra Shot,Vanilla Syrup
+ITEM|Berry Blast Energy|699|Cat|Energy & Refreshers|true|false|false||
+ITEM|Citrus Zing Energy|699|Cat|Energy & Refreshers|true|false|false||
+ITEM|Strawberry Lemonade Refresher|699|Cat|Energy & Refreshers|true|false|false||
+ITEM|Mango Dragonfruit Refresher|699|Cat|Energy & Refreshers|true|false|false||
+ITEM|Cinnamon Swirl Muffin|350|Bakery|Bakery|true|false|false||
+ITEM|Blueberry Muffin|350|Bakery|Bakery|true|false|false||
+ITEM|Banana Muffin|350|Bakery|Bakery|true|false|false||
+ITEM|Muffin Top|150|Bakery|Bakery|true|false|false||
+ITEM|Mini Cake|200|Bakery|Bakery|true|false|false||
+ITEM|Cookie|100|Bakery|Bakery|true|false|false||
+ITEM|Donut|200|Bakery|Bakery|true|false|false||
+ITEM|Mixed Fruit Bowl|300|Bowl|Fruit Bowls|true|false|false||
+ITEM|Classic Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
+ITEM|Taro Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
+ITEM|Brown Sugar Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
+ITEM|Matcha Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
+ITEM|Mango Green Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
+ITEM|Build your Meow Pop|699|Boba|Boba|true|false|true|Pick-your-base popping boba drink|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
+ITEM|Holiday Hot Cocoa|350|Cat|Holiday|true|false|false||Marshmallows,Cinnamon,Candy Cane Stick,Chocolate Chips,Powdered Sugar
+ITEM|Hot Chocolate Bomb|1099|None|Holiday|true|true|false|Cocoa bomb that melts in hot milk|

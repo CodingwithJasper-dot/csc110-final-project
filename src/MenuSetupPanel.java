@@ -36,6 +36,7 @@ public class MenuSetupPanel extends JPanel {
 
     private JTextField itemNameField = new JTextField(12);
     private JTextField itemPriceField = new JTextField(5);
+    private JTextField plainNameField = new JTextField(10);
     private JComboBox<String> itemTypeBox = new JComboBox<String>(SizeSet.ITEM_TYPES);
     private JComboBox<String> sectionBox = new JComboBox<String>(MenuItem.SECTIONS);
     private JCheckBox availableBox = new JCheckBox("Available", true);
@@ -67,6 +68,8 @@ public class MenuSetupPanel extends JPanel {
         itemForm.setBorder(BorderFactory.createTitledBorder("Add menu item"));
         itemForm.add(new JLabel("Name:"));
         itemForm.add(itemNameField);
+        itemForm.add(new JLabel("Plain name (e.g. Latte):"));
+        itemForm.add(plainNameField);
         itemForm.add(new JLabel("Base price $:"));
         itemForm.add(itemPriceField);
         itemForm.add(new JLabel("What is it?"));
@@ -236,19 +239,34 @@ public class MenuSetupPanel extends JPanel {
         buttons.add(addOnPriceButton);
         buttons.add(availableButton);
         buttons.add(limitedButton);
+        JButton saveButton = new JButton("Save menu");
+        saveButton.addActionListener(e -> saveClicked());
+        buttons.add(saveButton);
         return buttons;
     }
 
     // ---------- What each button does ----------
 
+    // Writes the menu and add-ons to the save file so they are back next time the app opens.
+    // (Changes already show on the Customer tab without saving: both tabs share the one Shop.)
+    private void saveClicked() {
+        String error = ShopFile.save(shop, Main.SAVE_PATH);
+        if (error.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Menu saved.", "Saved", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            showError(error);
+        }
+    }
+
     private void addItemClicked() {
         int price = Money.parse(itemPriceField.getText());
         String error = shop.addMenuItem(itemNameField.getText(), price,
                 getChosenSizeSet(), (String) sectionBox.getSelectedItem(),
-                availableBox.isSelected());
+                availableBox.isSelected(), plainNameField.getText());
         if (showResult(error)) {
             itemNameField.setText("");
             itemPriceField.setText("");
+            plainNameField.setText("");
         }
     }
 

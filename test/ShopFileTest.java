@@ -13,10 +13,11 @@ public class ShopFileTest {
         Shop shop = new Shop();
         shop.addAddOn("Oat Milk", 75, AddOn.COFFEE_EXTRA);
         shop.addAddOn("Mango", 75, AddOn.POPPING_BOBA);
-        shop.addMenuItem("Latte", 400, SizeSet.CAT, "Coffee", true);
-        shop.addMenuItem("Cookie", 100, SizeSet.NONE, "Bakery", false);
+        shop.addMenuItem("Latte", 400, SizeSet.CAT, "Coffee", true, "Milky coffee");
+        shop.addMenuItem("Cookie", 100, SizeSet.NONE, "Bakery", false, "");
         shop.allowAddOn("Latte", "Oat Milk");
         assertEquals("", shop.setLimited("Latte", true));
+        shop.findMenuItem("Latte").setNeedsBase(true);
         assertEquals("", ShopFile.save(shop, TEST_PATH));
 
         Shop loaded = new Shop();
@@ -27,6 +28,9 @@ public class ShopFileTest {
         assertTrue(latte.allowsAddOn(loaded.findAddOn("Oat Milk")));
         assertFalse(loaded.findMenuItem("Cookie").isAvailable());
         assertTrue(latte.isLimited());
+        assertTrue(latte.needsBase());
+        assertEquals("Milky coffee", latte.getDescription());
+        assertFalse(loaded.findMenuItem("Cookie").needsBase());
         assertEquals(AddOn.POPPING_BOBA, loaded.findAddOn("Mango").getKind());
         assertEquals(AddOn.COFFEE_EXTRA, loaded.findAddOn("Oat Milk").getKind());
         assertFalse(loaded.findMenuItem("Cookie").isLimited());

@@ -134,3 +134,18 @@ Bowl (Small +$0, Medium +$1, Large +$2, Family +$4), None (one size at base pric
 **Decided:** "Build your Meow Pop" is a Boba item ($6.99, Boba sizes, any popping boba at $0.75 each). When ordering, the customer must pick a base: Fruit Mix, Lemonade (Strawberry or Regular), or Tea (Green or Black). The base never changes the price and shows on the order line and receipt. The item was added to the sample menu during F1; the base picker, `BobaBase` helper, `MenuItem.needsBase` and `OrderLine.base` are built with the customer order screen in F2. Jasper's design and price choice. This makes D12's "build your boba" concrete.
 **Why:** One menu item with choices keeps the Boba box short, instead of five separate "build your own" items.
 **Other options:** Five separate items (Green Tea Meow Pop, ...); bases that cost different amounts; build the picker in F1 on the staff screen.
+
+## D26: Editing an order line can change everything
+**Decided:** On the Customer tab, clicking a line copies its choices (item, size, base, add-ons, quantity) into the form. "Update selected line" replaces the whole line, so any part can change, even the item. `Shop.editLine` runs the same checks as `addLine`. Jasper's choice, while building F2.
+**Why:** Simpler: an edit is just "check the new line, then swap it in". The customer doesn't need to remove and re-add a line to change the item.
+**Other options:** Edit only size, add-ons and quantity (item locked once the line is added).
+
+## D27: Menu items show what they really are, on a cozy menu board
+**Decided:** Every menu item can have a plain name (`MenuItem.description`), shown in brackets: "Meotte (Latte)", "Meowpuccino (Cappuccino)", "Meowcha (Mocha)", "Meowcano (Americano)", "Build your Meow Pop (Pick-your-base popping boba drink)", "Hot Chocolate Bomb (Cocoa bomb that melts in hot milk)". Items whose name already says it (Blueberry Muffin) have none. Staff can type one in the new "Plain name (e.g. Latte)" box; it is saved as a new `ITEM` field. The Customer tab's item drop-down became a menu board (one card per section, a button per item, unavailable items greyed out) in warm brown colors. Jasper's request after trying F2; descriptions suggested by Claude and approved by Jasper. On an order line a Meow Pop's base replaces the description in brackets.
+**Why:** Customers won't know what a "Meowcano" is, and a menu board is easier to read than a drop-down. The full cat theme and banner stay a Could for after the Musts.
+**Other options:** Put the real drink name into the item's name ("Meotte Latte"); keep the drop-down and only add descriptions.
+
+## D28: Order through a pop-up, then "add another or checkout"
+**Decided:** The Customer tab has no "Build a line" form. Clicking a menu item opens a pop-up (`ItemDialog`) for its size (hidden for one-size items), base (Meow Pop only), add-ons and quantity. After "Add to order" the app asks "Add another item" or "Continue to checkout". Clicking a line in the order reopens the pop-up with Update and Remove. In the pop-up the item itself can't change, so to swap items the customer removes the line and adds the new item (this narrows D26 in the UI; `Shop.editLine` still accepts any change). Until F5, checkout only retitles the order box "Checkout: please check your order"; F5 adds the real Submit there. Jasper's design, Dec 9; add-ons and base kept in the pop-up because the requirements need them.
+**Why:** Feels like ordering at a real kiosk: pick, choose, then decide what's next. The menu board gets the space.
+**Other options:** Keep the form beside the menu; a separate checkout screen.

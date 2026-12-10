@@ -1,6 +1,7 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 
 // Tests for the menu rules in Shop (F1): unique names, price limits, no add-on allowed twice.
@@ -9,17 +10,17 @@ public class ShopTest {
     @Test
     void rejectsDuplicateNameIgnoringCapitals() {
         Shop shop = new Shop();
-        assertEquals("", shop.addMenuItem("Latte", 400, SizeSet.CAT, "Coffee", true));
-        assertNotEquals("", shop.addMenuItem("latte", 450, SizeSet.CAT, "Coffee", true));
+        assertEquals("", shop.addMenuItem("Latte", 400, SizeSet.CAT, "Coffee", true, ""));
+        assertNotEquals("", shop.addMenuItem("latte", 450, SizeSet.CAT, "Coffee", true, ""));
         assertEquals(1, shop.getMenuItems().size());
     }
 
     @Test
     void rejectsItemPriceOfZeroOrOverFiftyDollars() {
         Shop shop = new Shop();
-        assertNotEquals("", shop.addMenuItem("Latte", 0, SizeSet.CAT, "Coffee", true));
-        assertNotEquals("", shop.addMenuItem("Latte", 5001, SizeSet.CAT, "Coffee", true));
-        assertEquals("", shop.addMenuItem("Latte", 5000, SizeSet.CAT, "Coffee", true));
+        assertNotEquals("", shop.addMenuItem("Latte", 0, SizeSet.CAT, "Coffee", true, ""));
+        assertNotEquals("", shop.addMenuItem("Latte", 5001, SizeSet.CAT, "Coffee", true, ""));
+        assertEquals("", shop.addMenuItem("Latte", 5000, SizeSet.CAT, "Coffee", true, ""));
     }
 
     @Test
@@ -35,10 +36,77 @@ public class ShopTest {
     @Test
     void rejectsAllowingSameAddOnTwice() {
         Shop shop = new Shop();
-        shop.addMenuItem("Latte", 400, SizeSet.CAT, "Coffee", true);
+        shop.addMenuItem("Latte", 400, SizeSet.CAT, "Coffee", true, "");
         shop.addAddOn("Oat Milk", 75, AddOn.COFFEE_EXTRA);
         assertEquals("", shop.allowAddOn("Latte", "Oat Milk"));
         assertNotEquals("", shop.allowAddOn("latte", "oat milk"));
         assertEquals(1, shop.findMenuItem("Latte").getAllowedAddOns().size());
+    }
+
+    @Test
+    void descriptionShowsInBracketsAndCantContainBar() {
+        Shop shop = new Shop();
+        assertNotEquals("", shop.addMenuItem("Meotte", 400, SizeSet.CAT, "Coffee", true, "La|tte"));
+        assertEquals("", shop.addMenuItem("Meotte", 400, SizeSet.CAT, "Coffee", true, "Latte"));
+        assertEquals("", shop.addMenuItem("Cookie", 100, SizeSet.BAKERY, "Bakery", true, ""));
+        assertEquals("Meotte (Latte)", shop.findMenuItem("Meotte").getDisplayName());
+        assertEquals("Cookie", shop.findMenuItem("Cookie").getDisplayName());
+    }
+
+    // ---------- Order lines on the draft (F2, F4) ----------
+
+    // A small shop with a Latte that allows Oat Milk, and a Build your Meow Pop that needs a base.
+    private Shop makeOrderingShop() {
+        Shop shop = new Shop();
+        shop.addAddOn("Oat Milk", 75, AddOn.COFFEE_EXTRA);
+        shop.addAddOn("Marshmallows", 50, AddOn.TOPPING);
+        shop.addMenuItem("Latte", 400, SizeSet.CAT, "Coffee", true, "");
+        shop.allowAddOn("Latte", "Oat Milk");
+        shop.addMenuItem("Build your Meow Pop", 699, SizeSet.BOBA, "Boba", true, "");
+        shop.findMenuItem("Build your Meow Pop").setNeedsBase(true);
+        return shop;
+    }
+
+    // Lists of add-on names with zero, one or two names in them.
+    private ArrayList<String> names() {
+        return new ArrayList<String>();
+    }
+
+    private ArrayList<String> names(String first) {
+        ArrayList<String> list = names();
+        list.add(first);
+        return list;
+    }
+
+    private ArrayList<String> names(String first, String second) {
+        ArrayList<String> list = names(first);
+        list.add(second);
+        return list;
+    }
+
+    @Test
+    void quantityMustBeOneToTwenty() {
+        Shop shop = makeOrderingShop();
+        assertNotEquals("", shop.addLine("Latte", "Meow", "", names(), 0));
+        assertNotEquals("", shop.addLine("Latte", "Meow", "", names(), 21));
+        assertEquals("", shop.addLine("Latte", "Meow", "", names(), 20));
+        assertEquals(1, shop.getDraft().getLineCount());
+    }
+
+    @Test
+    void rejectsAddOnNotAllowedOrChosenTwice() {
+        Shop shop = makeOrderingShop();
+        assertNotEquals("", shop.addLine("Latte", "Meow", "", names("Marshmallows"), 1));
+        assertNotEquals("", shop.addLine("Latte", "Meow", "", names("Oat Milk", "Oat Milk"), 1));
+        assertEquals(0, shop.getDraft().getLineCount());
+    }
+
+    @Test
+    void meowPopNeedsABaseAndOtherItemsHaveNone() {
+        Shop shop = makeOrderingShop();
+        assertNotEquals("", shop.addLine("Build your Meow Pop", "Meow Pop", "", names(), 1));
+        assertNotEquals("", shop.addLine("Latte", "Meow", "Green Tea", names(), 1));
+        assertEquals("", shop.addLine("Build your Meow Pop", "Meow Pop", "Green Tea", names(), 1));
+        assertEquals("Green Tea", shop.getDraft().getLine(0).getBase());
     }
 }

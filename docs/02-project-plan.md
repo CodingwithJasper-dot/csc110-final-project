@@ -61,9 +61,9 @@
 ### Must (needed for requirements)
 - [x] **F1 Menu setup:** add menu item (name, base price, size set, available), add add-on (name, price),
       choose allowed add-ons per item, change a price, mark available/unavailable
-- [ ] **F2 Order builder:** add a line (item, size, add-ons, quantity, and a base for Build your Meow Pop), edit a line, remove a line,
+- [x] **F2 Order builder:** add a line (item, size, add-ons, quantity, and a base for Build your Meow Pop), edit a line, remove a line,
       see line prices and order total update
-- [ ] **F3 Price rules:** size upcharge, add-ons, quantity, order total
+- [x] **F3 Price rules:** size upcharge, add-ons, quantity, order total
 - [ ] **F4 Validation:** all the rules and limits above, each with a clear message
 - [ ] **F5 Submit order:** lock agreed prices, give a number, block edits and a second submit
 - [ ] **F6 Order queue:** list submitted orders, advance status one step, filter by status, find by number
