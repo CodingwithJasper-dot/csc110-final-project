@@ -95,3 +95,16 @@ You'll use these in your write-up and slides. Template:
   set first, `getLinePrice()` would return `agreedLinePrice`, still at its starting value of 0. Changing size sets
   was only a data-file change, because the rules read the size set from each item.
 - **Next:** F6 queue, F7 receipt, F8 sales summary, then F9 save/load and the final write-up.
+
+## 2026-12-09 — F6 Order queue (+ customer names, receipt-style order)
+- **Goal:** Staff can see submitted orders, filter by status, find one by number, and advance it one step.
+- **What I asked for:** F6, with the queue refreshing by itself when the tab opens (instead of a Refresh button).
+- **How I steered / corrected Claude:** After trying it, I asked for the queue to **list what each customer ordered**
+  and for the app to **ask for the customer's name at submit**, submitting only after the name is given (D31).
+  I picked layout A (tall rows with the lines underneath) and agreed to a 20-character name limit. Then I reworked
+  the Customer screen several times: a smaller menu so it all fits, the order at the bottom, the add-ons right
+  above the order, the order styled **like a receipt**, then moved back to the right as a **slim receipt**,
+  then made it a **small box like a window inside the window**.
+- **What I learned:** Rules (name check, one-step status) live in `Shop`, so I could change the layout many times
+  without touching tests. `BorderLayout` regions (NORTH/SOUTH/EAST/CENTER) decide where parts go and whether they stretch.
+- **Next:** F7 receipt, F8 sales summary, F9 save/load (must save customer names now).

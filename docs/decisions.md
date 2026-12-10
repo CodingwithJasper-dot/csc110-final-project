@@ -159,3 +159,8 @@ Bowl (Small +$0, Medium +$1, Large +$2, Family +$4), None (one size at base pric
 **Decided:** Every Bakery item (the three muffins, Muffin Top, Mini Cake, Cookie, Donut) uses the **None** size set (one size, base price). Only the sample data changed; no code. The Bakery size set (Mew / Meooww / MRRRR) stays in `SizeSet` so staff can still pick it for a new item. Jasper's choice, Dec 9 (first muffins only, then all bakery items).
 **Why:** Baked goods come in one size, so a size choice for them is confusing.
 **Other options:** Keep the Bakery sizes; remove the Bakery size set from the code (more changes, and staff lose the option).
+
+## D31: Ask for the customer's name at submit; queue shows each order's lines
+**Decided:** When the customer presses **Submit order**, a pop-up asks "What name should we call when your order is ready?". Cancel submits nothing. The name is trimmed and must be filled in, at most 20 characters (`Shop.MAX_NAME_LENGTH`), with no `|` (the save file's separator). Only after a good name does the order get its number and locked prices. The name is a new `Order.customerName` field and a new last field on the `ORDER` save line (F9). The staff Order Queue shows each order as a tall row: "Order 1001 | Jasper | SUBMITTED | $11.50" in bold, then every line underneath (layout A). Jasper's request after trying F6, Dec 9.
+**Why:** Staff need to know who to call and what to make without opening anything; real cafés call out names.
+**Other options:** Name optional; ask for the name at the start of the order; one short row per order with the selected order's lines in a box below (layout B).

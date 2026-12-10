@@ -6,7 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 
-// Tests for the rules in Shop: menu setup (F1), order lines (F2, F4) and submitting an order (F5).
+// Tests for the rules in Shop: menu setup (F1), order lines (F2, F4), submitting an order (F5)
+// and the order queue (F6).
 public class ShopTest {
 
     @Test
@@ -133,8 +134,20 @@ public class ShopTest {
     @Test
     void cantSubmitEmptyOrder() {
         Shop shop = makeOrderingShop();
-        assertNotEquals("", shop.submitDraft());
+        assertNotEquals("", shop.submitDraft("Jasper"));
         assertEquals(0, shop.getOrders().size());
+    }
+
+    @Test
+    void customerNameIsRequiredUpToTwentyCharactersAndNoBar() {
+        Shop shop = makeOrderingShop();
+        shop.addLine("Latte", "Meow", "", names(), 1);
+        assertNotEquals("", shop.submitDraft("   "));
+        assertNotEquals("", shop.submitDraft("Ja|sper"));
+        assertNotEquals("", shop.submitDraft("ABCDEFGHIJKLMNOPQRSTU"));
+        assertEquals(0, shop.getOrders().size());
+        assertEquals("", shop.submitDraft("  Jasper "));
+        assertEquals("Jasper", shop.getLatestOrder().getCustomerName());
     }
 
     @Test
@@ -142,7 +155,7 @@ public class ShopTest {
         Shop shop = makeOrderingShop();
         shop.addLine("Latte", "Meow", "", names(), 1);
         shop.setAvailable("Latte", false);
-        String error = shop.submitDraft();
+        String error = shop.submitDraft("Jasper");
         assertTrue(error.contains("Latte"));
         assertEquals(0, shop.getOrders().size());
     }
@@ -151,7 +164,7 @@ public class ShopTest {
     void submitGivesNumbersAndLocksPrices() {
         Shop shop = makeOrderingShop();
         shop.addLine("Latte", "Meow", "", names(), 2);
-        assertEquals("", shop.submitDraft());
+        assertEquals("", shop.submitDraft("Jasper"));
         Order first = shop.getLatestOrder();
         assertEquals(1001, first.getNumber());
         assertFalse(first.isDraft());
@@ -161,7 +174,50 @@ public class ShopTest {
         assertEquals(800, first.getTotal());
 
         shop.addLine("Latte", "Meow", "", names(), 1);
-        assertEquals("", shop.submitDraft());
+        assertEquals("", shop.submitDraft("Jasper"));
         assertEquals(1002, shop.getLatestOrder().getNumber());
+    }
+
+    // ---------- Order queue (F6) ----------
+
+    // Submits a one-Latte order and returns its number.
+    private int submitLatteOrder(Shop shop) {
+        shop.addLine("Latte", "Meow", "", names(), 1);
+        shop.submitDraft("Jasper");
+        return shop.getLatestOrder().getNumber();
+    }
+
+    @Test
+    void advanceGoesOneStepAtATimeAndStopsAtReady() {
+        Shop shop = makeOrderingShop();
+        int number = submitLatteOrder(shop);
+        assertEquals("", shop.advanceOrder(number));
+        assertEquals(Order.PREPARING, shop.findOrder(number).getStatus());
+        assertEquals("", shop.advanceOrder(number));
+        assertEquals(Order.READY, shop.findOrder(number).getStatus());
+        assertNotEquals("", shop.advanceOrder(number));
+        assertEquals(Order.READY, shop.findOrder(number).getStatus());
+    }
+
+    @Test
+    void advancingOrFindingMissingOrderFails() {
+        Shop shop = makeOrderingShop();
+        submitLatteOrder(shop);
+        assertEquals(null, shop.findOrder(9999));
+        assertEquals("There is no order with that number.", shop.advanceOrder(9999));
+    }
+
+    @Test
+    void filterReturnsOnlyOrdersWithThatStatusOldestFirst() {
+        Shop shop = makeOrderingShop();
+        int first = submitLatteOrder(shop);
+        int second = submitLatteOrder(shop);
+        int third = submitLatteOrder(shop);
+        shop.advanceOrder(second);
+        ArrayList<Order> submitted = shop.getOrdersWithStatus(Order.SUBMITTED);
+        assertEquals(2, submitted.size());
+        assertEquals(first, submitted.get(0).getNumber());
+        assertEquals(third, submitted.get(1).getNumber());
+        assertEquals(1, shop.getOrdersWithStatus(Order.PREPARING).size());
     }
 }

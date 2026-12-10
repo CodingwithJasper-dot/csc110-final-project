@@ -10,6 +10,7 @@ public class Shop {
     public static final int MIN_QTY = 1;
     public static final int MAX_QTY = 20;
     public static final int FIRST_ORDER_NUMBER = 1001;
+    public static final int MAX_NAME_LENGTH = 20;
 
     private ArrayList<MenuItem> menuItems;
     private ArrayList<AddOn> addOns;
@@ -238,11 +239,17 @@ public class Shop {
 
     // ---------- Submitting the draft (F5) ----------
 
-    // Submits the draft if it has at least one line and every item is still available (D7).
-    // The submitted order gets the next number (never reused, D6) and the customer gets a fresh draft.
-    public String submitDraft() {
+    // Submits the draft if it has at least one line, every item is still available (D7) and the
+    // customer's name is OK (D31). The submitted order gets the next number (never reused, D6) and
+    // the customer's name; the customer gets a fresh draft.
+    public String submitDraft(String customerName) {
         if (draft.getLineCount() == 0) {
             return "Please add at least one item to your order first.";
+        }
+        String name = customerName.trim();
+        String nameError = checkCustomerName(name);
+        if (!nameError.isEmpty()) {
+            return nameError;
         }
         for (OrderLine line : draft.getLines()) {
             if (!line.getItem().isAvailable()) {
@@ -250,10 +257,25 @@ public class Shop {
                         + " is not available any more. Please remove it from your order.";
             }
         }
-        draft.submit(nextOrderNumber);
+        draft.submit(nextOrderNumber, name);
         nextOrderNumber = nextOrderNumber + 1;
         orders.add(draft);
         draft = new Order();
+        return "";
+    }
+
+    // A customer name must be filled in, at most MAX_NAME_LENGTH characters, and have no "|"
+    // (the save file uses "|" to separate fields).
+    private String checkCustomerName(String name) {
+        if (name.isEmpty()) {
+            return "Please type a name so we can call you when your order is ready.";
+        }
+        if (name.length() > MAX_NAME_LENGTH) {
+            return "Please use a name of at most " + MAX_NAME_LENGTH + " characters.";
+        }
+        if (name.contains("|")) {
+            return "A name can't contain the | character.";
+        }
         return "";
     }
 
@@ -263,6 +285,42 @@ public class Shop {
             return null;
         }
         return orders.get(orders.size() - 1);
+    }
+
+    // ---------- Order queue (F6) ----------
+
+    // Moves a submitted order one step forward: SUBMITTED -> PREPARING -> READY (D5).
+    public String advanceOrder(int number) {
+        Order order = findOrder(number);
+        if (order == null) {
+            return "There is no order with that number.";
+        }
+        if (order.getNextStatus().equals("")) {
+            return "Order " + number + " is already " + order.getStatus() + ". It can't move forward.";
+        }
+        order.advanceStatus();
+        return "";
+    }
+
+    // The submitted order with this number, or null if there isn't one.
+    public Order findOrder(int number) {
+        for (Order order : orders) {
+            if (order.getNumber() == number) {
+                return order;
+            }
+        }
+        return null;
+    }
+
+    // The submitted orders with this status, oldest first (orders are kept in the order they were submitted).
+    public ArrayList<Order> getOrdersWithStatus(String status) {
+        ArrayList<Order> matches = new ArrayList<Order>();
+        for (Order order : orders) {
+            if (order.getStatus().equals(status)) {
+                matches.add(order);
+            }
+        }
+        return matches;
     }
 
     // Builds the line once checkLine has said it is OK.

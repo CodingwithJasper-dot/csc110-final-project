@@ -67,19 +67,23 @@ public class OrderLine {
     // e.g. "2 x Meowgantic Meotte (Latte) + Oat Milk — $11.50" or "1 x Meow Pop Build your Meow Pop (Green Tea) — $6.99".
     // A chosen base says more than the item's description, so it takes its place in the brackets.
     public String getDescription() {
+        String text = getItemText();
+        for (AddOn addOn : addOns) {
+            text = text + " + " + addOn.getName();
+        }
+        return text + " — " + Money.format(getLinePrice());
+    }
+
+    // Just how many, which size and which item, e.g. "2 x Meowgantic Meotte (Latte)" (no add-ons, no price).
+    public String getItemText() {
         String text = quantity + " x ";
         if (!size.equals("One Size")) {
             text = text + size + " ";
         }
         if (base.isEmpty()) {
-            text = text + item.getDisplayName();
-        } else {
-            text = text + item.getName() + " (" + base + ")";
+            return text + item.getDisplayName();
         }
-        for (AddOn addOn : addOns) {
-            text = text + " + " + addOn.getName();
-        }
-        return text + " — " + Money.format(getLinePrice());
+        return text + item.getName() + " (" + base + ")";
     }
 
     public String toString() {

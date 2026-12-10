@@ -19,6 +19,14 @@ public class Theme {
     public static final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 24);
     public static final Font SECTION_FONT = new Font("SansSerif", Font.BOLD, 15);
     public static final Font ITEM_FONT = new Font("SansSerif", Font.PLAIN, 13);
+    // Slightly smaller, so the whole menu board fits on screen.
+    public static final Font MENU_TITLE_FONT = new Font("SansSerif", Font.BOLD, 20);
+    public static final Font MENU_FONT = new Font("SansSerif", Font.PLAIN, 12);
+    // The order looks like a paper receipt: white paper and a typewriter font where every letter is
+    // the same width, so prices line up on the right.
+    public static final Color PAPER = Color.WHITE;
+    public static final Font RECEIPT_FONT = new Font("Monospaced", Font.PLAIN, 12);
+    public static final Font RECEIPT_TOTAL_FONT = new Font("Monospaced", Font.BOLD, 20);
 
     // A panel with a cream background.
     public static JPanel panel(LayoutManager layout) {

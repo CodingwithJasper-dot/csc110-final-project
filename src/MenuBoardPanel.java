@@ -8,23 +8,23 @@ import javax.swing.SwingConstants;
 
 // The customer's menu board: one cozy card per menu section, with a button for every item
 // showing what it is and its price, e.g. "Meotte (Latte) — $4.00". Clicking an item opens its pop-up
-// (through CustomerPanel). Unavailable items are greyed out and can't be clicked. Below the cards,
-// three more cards list every add-on with its price.
+// (through CustomerPanel). Unavailable items are greyed out and can't be clicked. Under the cards, right
+// above the customer's order, a row of three smaller cards lists every add-on with its price.
 // BEYOND CSC110: this class extends JPanel (inheritance) so it can be placed inside a window.
 public class MenuBoardPanel extends JPanel {
     private Shop shop;
     private CustomerPanel customerPanel;
-    private JPanel cardsArea = new JPanel(new GridLayout(2, 3, 10, 10));
-    private JPanel addOnsArea = new JPanel(new GridLayout(1, 3, 10, 0));
+    private JPanel cardsArea = new JPanel(new GridLayout(2, 3, 6, 6));
+    private JPanel addOnsArea = new JPanel(new GridLayout(1, 3, 6, 0));
 
     public MenuBoardPanel(Shop shop, CustomerPanel customerPanel) {
         this.shop = shop;
         this.customerPanel = customerPanel;
-        setLayout(new BorderLayout(0, 8));
+        setLayout(new BorderLayout(6, 4));
         setBackground(Theme.CREAM);
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
         JLabel title = new JLabel("=^.^=   Java Nook Menu   =^.^=", SwingConstants.CENTER);
-        title.setFont(Theme.TITLE_FONT);
+        title.setFont(Theme.MENU_TITLE_FONT);
         title.setForeground(Theme.ESPRESSO);
         add(title, BorderLayout.NORTH);
         cardsArea.setBackground(Theme.CREAM);
@@ -51,12 +51,13 @@ public class MenuBoardPanel extends JPanel {
     // One card listing every add-on of a kind with its price, titled with the sections it goes on,
     // e.g. "Popping boba (on Boba)". Customers can see all the extras before picking a drink.
     private JPanel buildAddOnCard(String kind) {
-        JPanel names = new JPanel(new GridLayout(0, 1));
+        // Two columns of names, so the card stays short.
+        JPanel names = new JPanel(new GridLayout(0, 2));
         names.setBackground(Theme.LATTE);
         for (AddOn addOn : shop.getAddOns()) {
             if (addOn.getKind().equals(kind)) {
                 JLabel label = new JLabel("  " + addOn.toString());
-                label.setFont(Theme.ITEM_FONT);
+                label.setFont(Theme.MENU_FONT);
                 label.setForeground(Theme.ESPRESSO);
                 names.add(label);
             }
@@ -92,7 +93,7 @@ public class MenuBoardPanel extends JPanel {
 
     // One section's card: a titled box with a button for each of its items, stacked at the top.
     private JPanel buildCard(String section) {
-        JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 4));
+        JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 2));
         buttons.setBackground(Theme.LATTE);
         for (MenuItem item : shop.getMenuItems()) {
             if (item.getSection().equals(section)) {
@@ -108,14 +109,14 @@ public class MenuBoardPanel extends JPanel {
 
     private JButton buildItemButton(MenuItem item) {
         JButton button = new JButton(item.toString());
-        button.setFont(Theme.ITEM_FONT);
+        button.setFont(Theme.MENU_FONT);
         button.setBackground(Theme.CREAM);
         button.setForeground(Theme.ESPRESSO);
         button.setFocusPainted(false);
         button.setHorizontalAlignment(SwingConstants.LEFT);
         button.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Theme.CARAMEL),
-                BorderFactory.createEmptyBorder(4, 8, 4, 8)));
+                BorderFactory.createEmptyBorder(2, 6, 2, 6)));
         button.setEnabled(item.isAvailable());
         // BEYOND CSC110: "e -> ..." is a lambda, a tiny method that runs when the button is clicked.
         button.addActionListener(e -> customerPanel.itemClicked(item));
