@@ -135,8 +135,8 @@ public class CustomerPanel extends JPanel {
         orderArea.repaint();
     }
 
-    // Asks for the customer's name, then asks the Shop to submit the draft. On success, shows the order
-    // number and starts a fresh order; otherwise shows why it can't be submitted. Cancel submits nothing.
+    // Asks for the customer's name, then asks the Shop to submit the draft. On success, shows a thank-you
+    // and the receipt, and starts a fresh order; otherwise shows why it can't be submitted. Cancel submits nothing.
     private void submitOrder() {
         String name = JOptionPane.showInputDialog(this, "What name should we call when your order is ready?",
                 "Your name", JOptionPane.QUESTION_MESSAGE);
@@ -149,9 +149,10 @@ public class CustomerPanel extends JPanel {
             return;
         }
         Order order = shop.getLatestOrder();
-        JOptionPane.showMessageDialog(this, "Thank you, " + order.getCustomerName() + "! Your order number is "
-                + order.getNumber()
-                + ".\nTotal: " + Money.format(order.getTotal()), "Order submitted", JOptionPane.INFORMATION_MESSAGE);
+        // BEYOND CSC110: giving a pop-up an array shows each thing in it, top to bottom.
+        Object[] message = {"Order submitted for " + order.getCustomerName() + "!",
+                "Don't forget your receipt!", Theme.receipt(order.getReceiptText())};
+        JOptionPane.showMessageDialog(this, message, "Order submitted", JOptionPane.INFORMATION_MESSAGE);
         refreshOrder();
         showCheckout(false);
     }

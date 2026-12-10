@@ -108,3 +108,18 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** Rules (name check, one-step status) live in `Shop`, so I could change the layout many times
   without touching tests. `BorderLayout` regions (NORTH/SOUTH/EAST/CENTER) decide where parts go and whether they stretch.
 - **Next:** F7 receipt, F8 sales summary, F9 save/load (must save customer names now).
+
+## 2026-12-09 — F7 Receipt (+ customer receipt, planned F10 Pickup counter)
+- **Goal:** Show a receipt with the order number, status, each line and the total, and prove a submitted order keeps its prices.
+- **What I asked for:** F7, and I asked for **customers to see the receipt too**. After submitting, it says
+  "Order submitted for (name)!" and then "Don't forget your receipt!" (D32).
+- **How I steered / corrected Claude:** Claude suggested a staff-only receipt to keep the feature small; I widened it to
+  customers. After trying the app, I came up with a **Pickup counter**: staff match a READY order to the right customer,
+  and the customer reacts with "This isn't mine! 😠" or "Thank you!". Claude pointed out that F8 and F9 are unfinished
+  Musts, so I chose to build them first and add the pickup as a Should (F10), with a new PICKED_UP status and order
+  numbers on customer tickets (D33). While testing I also changed the sample menu (Donut $1.50, Holiday Hot Cocoa
+  limited, new Candy Couture item) and kept those changes.
+- **What I learned:** I asked Claude to explain locked prices: at submit, `lockPrice()` saves the price in
+  `agreedLinePrice` and sets `locked`, and from then on `getLinePrice()` returns the saved price, so raising a menu price
+  later doesn't change an old receipt. One `getReceiptText()` method feeds both screens, so they always match.
+- **Next:** F8 sales summary, F9 save/load, then F10 pickup counter.

@@ -204,7 +204,7 @@ Only Build your Meow Pop has it set. `Shop.checkLine` rejects a line for a `need
 **CSC110 concepts shown:** `String` arrays, `if/else`, static helper methods, building a `String`.
 
 ### `Order` — model
-**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text. (Built so far, F2–F6: the lines, line methods, `getTotal`, number, status, `isDraft`, `submit`, `getNextStatus`, `advanceStatus` and `toString`. The receipt comes in F7; the loading constructor in F9.)
+**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text. (Built so far, F2–F6: the lines, line methods, `getTotal`, number, status, `isDraft`, `submit`, `getNextStatus`, `advanceStatus` and `toString`. F7 added `getReceiptText`; the loading constructor comes in F9.)
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
@@ -226,7 +226,7 @@ Only Build your Meow Pop has it set. `Shop.checkLine` rejects a line for a `need
 | `String getNextStatus()` | SUBMITTED→PREPARING, PREPARING→READY; `""` for READY or DRAFT |
 | `void advanceStatus()` | status = `getNextStatus()` (only called by `Shop` after checking it isn't `""`) |
 | `String toString()` | queue heading: number, customer name, status, total |
-| `String getReceiptText()` | number, status, each line's description, total (plain text; the UI puts it in a pop-up) |
+| `String getReceiptText()` | shop name, number, customer name, status, each line (item text + agreed price, add-ons under it), total; plain text 40 letters wide so prices line up (the UI shows it with `Theme.receipt` in a pop-up: staff "Show receipt" and the customer after submit) |
 
 **CSC110 concepts shown:** `String` constants for statuses, `ArrayList` of objects, loops, `if/else` chain, building a `String`.
 

@@ -7,6 +7,8 @@ public class Order {
     public static final String SUBMITTED = "SUBMITTED";
     public static final String PREPARING = "PREPARING";
     public static final String READY = "READY";
+    // How many letters wide a receipt is; prices end at this column.
+    private static final int RECEIPT_WIDTH = 40;
 
     private ArrayList<OrderLine> lines;
     private int number;
@@ -93,6 +95,36 @@ public class Order {
     // The heading of an order in the staff queue, e.g. "Order 1001  |  Jasper  |  SUBMITTED  |  $11.50".
     public String toString() {
         return "Order " + number + "  |  " + customerName + "  |  " + status + "  |  " + Money.format(getTotal());
+    }
+
+    // The receipt as plain text, one row per line of text, e.g.
+    //   Order 1001  -  Jasper
+    //   Status: SUBMITTED
+    //   2 x Meowgantic Meotte (Latte)     $11.50
+    //       + Oat Milk
+    //   Total                             $11.50
+    // Prices come from getLinePrice(), so a submitted order always shows its agreed prices.
+    public String getReceiptText() {
+        String dashes = "-".repeat(RECEIPT_WIDTH);
+        String text = "Java Nook\n" + "Order " + number + "  -  " + customerName + "\n"
+                + "Status: " + status + "\n" + dashes + "\n";
+        for (OrderLine line : lines) {
+            text = text + receiptRow(line.getItemText(), Money.format(line.getLinePrice()));
+            for (AddOn addOn : line.getAddOns()) {
+                text = text + "    + " + addOn.getName() + "\n";
+            }
+        }
+        return text + dashes + "\n" + receiptRow("Total", Money.format(getTotal()));
+    }
+
+    // One receipt row: words on the left, a price on the right, with spaces between so the
+    // prices line up at RECEIPT_WIDTH letters (at least one space if the words are long).
+    private String receiptRow(String left, String right) {
+        String row = left + " ";
+        while (row.length() + right.length() < RECEIPT_WIDTH) {
+            row = row + " ";
+        }
+        return row + right + "\n";
     }
 
     // The sum of every line's price.

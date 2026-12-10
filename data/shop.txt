@@ -27,7 +27,7 @@ ITEM|Banana Muffin|350|None|Bakery|true|false|false||
 ITEM|Muffin Top|150|None|Bakery|true|false|false||
 ITEM|Mini Cake|200|None|Bakery|true|false|false||
 ITEM|Cookie|100|None|Bakery|true|false|false||
-ITEM|Donut|200|None|Bakery|true|false|false||
+ITEM|Donut|150|None|Bakery|true|false|false||
 ITEM|Mixed Fruit Bowl|300|Bowl|Fruit Bowls|true|false|false||
 ITEM|Classic Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
 ITEM|Taro Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
@@ -35,5 +35,6 @@ ITEM|Brown Sugar Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lyche
 ITEM|Matcha Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
 ITEM|Mango Green Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
 ITEM|Build your Meow Pop|699|Boba|Boba|true|false|true|Pick-your-base popping boba drink|Strawberry,Mango,Lychee,Passion Fruit,Blueberry
-ITEM|Holiday Hot Cocoa|350|Cat|Holiday|true|false|false||Marshmallows,Cinnamon,Candy Cane Stick,Chocolate Chips,Powdered Sugar
+ITEM|Holiday Hot Cocoa|350|Cat|Holiday|true|true|false||Marshmallows,Cinnamon,Candy Cane Stick,Chocolate Chips,Powdered Sugar
 ITEM|Hot Chocolate Bomb|1099|None|Holiday|true|true|false|Cocoa bomb that melts in hot milk|
+ITEM|Candy Couture|700|None|Holiday|true|true|false|Candy bag|

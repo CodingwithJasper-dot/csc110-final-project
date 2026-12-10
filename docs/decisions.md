@@ -164,3 +164,13 @@ Bowl (Small +$0, Medium +$1, Large +$2, Family +$4), None (one size at base pric
 **Decided:** When the customer presses **Submit order**, a pop-up asks "What name should we call when your order is ready?". Cancel submits nothing. The name is trimmed and must be filled in, at most 20 characters (`Shop.MAX_NAME_LENGTH`), with no `|` (the save file's separator). Only after a good name does the order get its number and locked prices. The name is a new `Order.customerName` field and a new last field on the `ORDER` save line (F9). The staff Order Queue shows each order as a tall row: "Order 1001 | Jasper | SUBMITTED | $11.50" in bold, then every line underneath (layout A). Jasper's request after trying F6, Dec 9.
 **Why:** Staff need to know who to call and what to make without opening anything; real cafés call out names.
 **Other options:** Name optional; ask for the name at the start of the order; one short row per order with the selected order's lines in a box below (layout B).
+
+## D32: Customer sees the receipt right after submitting
+**Decided:** The receipt (F7) is one plain-text method, `Order.getReceiptText()`, shown in two places: the staff Order Queue's **Show receipt** button, and the pop-up the customer sees after a successful submit, which says "Order submitted for (name)!" and "Don't forget your receipt!" above the receipt. Jasper's request, Dec 9.
+**Why:** The customer should see what they paid for and their order number; one method means both screens always show the same receipt.
+**Other options:** Staff-only receipt (the minimum the requirement asks for).
+
+## D33: Pickup counter (F10), with a PICKED_UP status
+**Decided:** A new **Should** feature, built after F8 and F9. A staff **Pickup** tab lists READY orders on one side and the waiting customers on the other. Each customer's ticket shows their name and order number, so two people with the same name can be told apart. Staff click an order, then a customer. If they don't match, the customer says "This isn't mine! 😠" (shown as `>:(` if Windows can't draw the emoji). If they match, the customer says "Thank you!", the staff reply "No problem! Please come again!", and the order moves to a new last status, **PICKED_UP**. The matching rule lives in `Shop` so it can be tested. PICKED_UP orders leave the Pickup tab but still count as completed in the sales summary (F8) and are saved like any other status (F9). Jasper's idea, Dec 9.
+**Why:** It makes handing over an order part of the app and adds some fun. The new status means orders aren't handed over twice.
+**Other options:** Order stays READY after pickup; build it before finishing the F8/F9 Musts (not chosen, because Musts come first).

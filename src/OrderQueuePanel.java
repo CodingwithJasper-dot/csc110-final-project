@@ -6,12 +6,13 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 
 // Staff screen for submitted orders: shows each one (number, name, status, total and every line) oldest
-// first, filters by status, finds one by number, and moves the selected order one step forward.
+// first, filters by status, finds one by number, moves the selected order one step forward, and shows its receipt.
 // The rules themselves live in Shop.
 // BEYOND CSC110: this class extends JPanel (inheritance) so it can be placed inside a tab.
 public class OrderQueuePanel extends JPanel {
@@ -111,6 +112,9 @@ public class OrderQueuePanel extends JPanel {
         JButton advanceButton = Theme.button("Advance selected order →");
         advanceButton.addActionListener(e -> advanceClicked());
         bar.add(advanceButton);
+        JButton receiptButton = Theme.button("Show receipt");
+        receiptButton.addActionListener(e -> receiptClicked());
+        bar.add(receiptButton);
         bar.add(messageLabel);
         return bar;
     }
@@ -137,6 +141,18 @@ public class OrderQueuePanel extends JPanel {
         }
         refresh();
         selectOrder(selected);
+    }
+
+    // Shows the selected order's receipt in a pop-up.
+    private void receiptClicked() {
+        Order selected = getSelectedOrder();
+        if (selected == null) {
+            messageLabel.setText("Please click an order in the list first.");
+            return;
+        }
+        messageLabel.setText(" ");
+        JOptionPane.showMessageDialog(this, Theme.receipt(selected.getReceiptText()),
+                "Receipt for order " + selected.getNumber(), JOptionPane.PLAIN_MESSAGE);
     }
 
     // Shows all orders and selects the one with the typed number.

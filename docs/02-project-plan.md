@@ -67,7 +67,7 @@
 - [x] **F4 Validation:** all the rules and limits above, each with a clear message
 - [x] **F5 Submit order:** lock agreed prices, give a number, block edits and a second submit
 - [x] **F6 Order queue:** list submitted orders, advance status one step, filter by status, find by number
-- [ ] **F7 Receipt:** order number, status, each line (item, size, add-ons, quantity, price), total
+- [x] **F7 Receipt:** order number, status, each line (item, size, add-ons, quantity, price), total
 - [ ] **F8 Sales summary:** READY order count and sales total
 - [ ] **F9 Save/load:** menu, add-ons, orders, lines, agreed prices, statuses, customer names (D31), next order number,
       plus a sample data file in `data/`
@@ -75,6 +75,7 @@
 - [ ] Clear message if a save file is missing or a line is broken (start with what loaded, don't crash)
 - [ ] Queue shows the oldest orders first, so staff make them in order
 - [ ] Menu sections (D13): each item has a section, and the menu is grouped by it
+- [ ] **F10 Pickup counter (D33):** staff Pickup tab: click a READY order, then a waiting customer (name + order number on their ticket). Wrong match: "This isn't mine! 😠". Right match: "Thank you!" then "No problem! Please come again!", and the order becomes PICKED_UP. Build after F8 and F9
 ### Could (stretch)
 - [ ] Best-selling item in the sales summary (my proposal's stretch goal)
 - [ ] Staff can cancel a SUBMITTED order (cancelled orders don't count in sales)

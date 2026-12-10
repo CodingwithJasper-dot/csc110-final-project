@@ -4,6 +4,7 @@ import java.awt.LayoutManager;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JTextArea;
 import javax.swing.border.TitledBorder;
 
 // The warm, cozy coffee-shop colors and fonts used on the customer screens, plus small helpers that
@@ -50,5 +51,16 @@ public class Theme {
         button.setForeground(CREAM);
         button.setFocusPainted(false);
         return button;
+    }
+
+    // A receipt to put in a pop-up: the receipt text on white paper in the typewriter font.
+    // BEYOND CSC110: a JTextArea shows many lines of text; setEditable(false) stops anyone typing in it.
+    public static JTextArea receipt(String receiptText) {
+        JTextArea area = new JTextArea(receiptText);
+        area.setFont(RECEIPT_FONT);
+        area.setBackground(PAPER);
+        area.setEditable(false);
+        area.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        return area;
     }
 }
