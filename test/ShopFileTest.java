@@ -42,7 +42,7 @@ public class ShopFileTest {
         Shop shop = new Shop();
         assertEquals("", ShopFile.load(shop, "data/shop.txt"));
         assertEquals(24, shop.getMenuItems().size());
-        assertEquals(13, shop.getAddOns().size());
+        assertEquals(15, shop.getAddOns().size());
     }
 
     @Test

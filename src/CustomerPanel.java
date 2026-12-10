@@ -25,6 +25,10 @@ public class CustomerPanel extends JPanel {
     private DefaultListModel<OrderLine> lineData = new DefaultListModel<OrderLine>();
     private JList<OrderLine> lineList = new JList<OrderLine>(lineData);
     private JLabel totalLabel = new JLabel("Total: $0.00");
+    // While ordering only "Go to checkout" shows; at checkout "Submit order" and "Back to menu" show instead.
+    private JButton checkoutButton = Theme.button("Go to checkout");
+    private JButton submitButton = Theme.button("Submit order");
+    private JButton backButton = Theme.button("← Back to menu (add more items)");
 
     public CustomerPanel(Shop shop) {
         this.shop = shop;
@@ -71,13 +75,19 @@ public class CustomerPanel extends JPanel {
 
         totalLabel.setFont(Theme.TITLE_FONT);
         totalLabel.setForeground(Theme.ESPRESSO);
-        JButton checkoutButton = Theme.button("Go to checkout");
         checkoutButton.setFont(Theme.SECTION_FONT);
+        submitButton.setFont(Theme.SECTION_FONT);
+        // BEYOND CSC110: each "e -> ..." is a lambda: the code to run when that button is clicked.
         checkoutButton.addActionListener(e -> showCheckout(true));
+        submitButton.addActionListener(e -> submitOrder());
+        backButton.addActionListener(e -> showCheckout(false));
         JPanel bottom = Theme.panel(new GridLayout(0, 1, 0, 6));
         bottom.add(totalLabel);
         bottom.add(checkoutButton);
+        bottom.add(submitButton);
+        bottom.add(backButton);
         orderArea.add(bottom, BorderLayout.SOUTH);
+        showCheckout(false);
         return orderArea;
     }
 
@@ -91,15 +101,34 @@ public class CustomerPanel extends JPanel {
         showCheckout(picked == 1);
     }
 
-    // Checkout mode retitles the order box so the customer checks their lines and total.
-    // (Submitting the order is built in F5.)
+    // Checkout mode retitles the order box and swaps the buttons, so the customer checks their lines and
+    // total, then submits or goes back to the menu. Going back keeps every line on the ticket.
     private void showCheckout(boolean checkout) {
         if (checkout) {
             orderArea.setBorder(Theme.border(CHECKOUT_TITLE));
         } else {
             orderArea.setBorder(Theme.border(ORDER_TITLE));
         }
+        checkoutButton.setVisible(!checkout);
+        submitButton.setVisible(checkout);
+        backButton.setVisible(checkout);
+        orderArea.revalidate();
         orderArea.repaint();
+    }
+
+    // Asks the Shop to submit the draft. On success, shows the order number and starts a fresh order;
+    // otherwise shows why it can't be submitted.
+    private void submitOrder() {
+        String error = shop.submitDraft();
+        if (!error.isEmpty()) {
+            JOptionPane.showMessageDialog(this, error, "Can't submit yet", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Order order = shop.getLatestOrder();
+        JOptionPane.showMessageDialog(this, "Thank you! Your order number is " + order.getNumber()
+                + ".\nTotal: " + Money.format(order.getTotal()), "Order submitted", JOptionPane.INFORMATION_MESSAGE);
+        refreshOrder();
+        showCheckout(false);
     }
 
     // ---------- Showing the order ----------

@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 
-// The manager: owns the menu, the add-ons and the customer's draft order, and is the only class that checks rules.
+// The manager: owns the menu, the add-ons, the submitted orders and the customer's draft order,
+// and is the only class that checks rules.
 // Every method that can fail returns "" for OK, or a plain-English error message.
 public class Shop {
     public static final int MAX_PRICE = 5000;
@@ -8,15 +9,20 @@ public class Shop {
     public static final int MAX_ADD_ON_PRICE = 700;
     public static final int MIN_QTY = 1;
     public static final int MAX_QTY = 20;
+    public static final int FIRST_ORDER_NUMBER = 1001;
 
     private ArrayList<MenuItem> menuItems;
     private ArrayList<AddOn> addOns;
+    private ArrayList<Order> orders;
     private Order draft;
+    private int nextOrderNumber;
 
     public Shop() {
         menuItems = new ArrayList<MenuItem>();
         addOns = new ArrayList<AddOn>();
+        orders = new ArrayList<Order>();
         draft = new Order();
+        nextOrderNumber = FIRST_ORDER_NUMBER;
     }
 
     public ArrayList<MenuItem> getMenuItems() {
@@ -25,6 +31,11 @@ public class Shop {
 
     public ArrayList<AddOn> getAddOns() {
         return addOns;
+    }
+
+    // Submitted orders, oldest first.
+    public ArrayList<Order> getOrders() {
+        return orders;
     }
 
     // ---------- Menu setup (F1) ----------
@@ -223,6 +234,35 @@ public class Shop {
             chosen.add(addOn);
         }
         return "";
+    }
+
+    // ---------- Submitting the draft (F5) ----------
+
+    // Submits the draft if it has at least one line and every item is still available (D7).
+    // The submitted order gets the next number (never reused, D6) and the customer gets a fresh draft.
+    public String submitDraft() {
+        if (draft.getLineCount() == 0) {
+            return "Please add at least one item to your order first.";
+        }
+        for (OrderLine line : draft.getLines()) {
+            if (!line.getItem().isAvailable()) {
+                return "Sorry, " + line.getItem().getName()
+                        + " is not available any more. Please remove it from your order.";
+            }
+        }
+        draft.submit(nextOrderNumber);
+        nextOrderNumber = nextOrderNumber + 1;
+        orders.add(draft);
+        draft = new Order();
+        return "";
+    }
+
+    // The most recently submitted order (to show the customer its number), or null if there are none.
+    public Order getLatestOrder() {
+        if (orders.isEmpty()) {
+            return null;
+        }
+        return orders.get(orders.size() - 1);
     }
 
     // Builds the line once checkLine has said it is OK.

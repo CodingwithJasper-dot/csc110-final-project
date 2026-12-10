@@ -81,3 +81,17 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** Rules live in `Shop` (`checkLine`), so the screen can change completely without touching the
   tests. Both tabs share one `Shop` object, so there's no need to "send" changes; saving writes them to the file.
 - **Next:** F5 Submit (makes checkout real), then F6–F9.
+
+## 2026-12-09 — F4 Validation + F5 Submit order
+- **Goal:** Prove the order rules work (F4) and make checkout real: submit, order number, locked prices (F5).
+- **What I asked for:** Build F4. When Claude showed that F4's rules were already in `Shop.checkLine`, I told it to
+  **fold F4 into F5** (D29).
+- **How I steered / corrected Claude:** I added a **"← Back to menu (add more items)"** button at checkout, so
+  customers can add another item to their ticket, and accepted keeping the menu on screen during checkout. After
+  trying the app, I made the **muffins one size** (including Muffin Top), then **all bakery items** (D30). I asked
+  when we'd start the cat theme; Claude reminded me today is the final deadline and F6–F9 aren't built, so I chose
+  to finish the Musts first.
+- **What I learned:** Prices lock at submit with `lockPrice()`. The order of the two lines matters: if `locked` were
+  set first, `getLinePrice()` would return `agreedLinePrice`, still at its starting value of 0. Changing size sets
+  was only a data-file change, because the rules read the size set from each item.
+- **Next:** F6 queue, F7 receipt, F8 sales summary, then F9 save/load and the final write-up.

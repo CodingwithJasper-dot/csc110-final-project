@@ -1,10 +1,12 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 
-// Tests for the menu rules in Shop (F1): unique names, price limits, no add-on allowed twice.
+// Tests for the rules in Shop: menu setup (F1), order lines (F2, F4) and submitting an order (F5).
 public class ShopTest {
 
     @Test
@@ -102,11 +104,64 @@ public class ShopTest {
     }
 
     @Test
+    void rejectsSizeNotInItemsSizeSet() {
+        Shop shop = makeOrderingShop();
+        assertNotEquals("", shop.addLine("Latte", "Meow BOOM!", "", names(), 1));
+        assertNotEquals("", shop.addLine("Latte", "Mew Family", "", names(), 1));
+        assertEquals(0, shop.getDraft().getLineCount());
+    }
+
+    @Test
+    void rejectsUnavailableItem() {
+        Shop shop = makeOrderingShop();
+        shop.setAvailable("Latte", false);
+        assertNotEquals("", shop.addLine("Latte", "Meow", "", names(), 1));
+        assertEquals(0, shop.getDraft().getLineCount());
+    }
+
+    @Test
     void meowPopNeedsABaseAndOtherItemsHaveNone() {
         Shop shop = makeOrderingShop();
         assertNotEquals("", shop.addLine("Build your Meow Pop", "Meow Pop", "", names(), 1));
         assertNotEquals("", shop.addLine("Latte", "Meow", "Green Tea", names(), 1));
         assertEquals("", shop.addLine("Build your Meow Pop", "Meow Pop", "Green Tea", names(), 1));
         assertEquals("Green Tea", shop.getDraft().getLine(0).getBase());
+    }
+
+    // ---------- Submitting the draft (F5) ----------
+
+    @Test
+    void cantSubmitEmptyOrder() {
+        Shop shop = makeOrderingShop();
+        assertNotEquals("", shop.submitDraft());
+        assertEquals(0, shop.getOrders().size());
+    }
+
+    @Test
+    void submitRejectedIfItemNowUnavailable() {
+        Shop shop = makeOrderingShop();
+        shop.addLine("Latte", "Meow", "", names(), 1);
+        shop.setAvailable("Latte", false);
+        String error = shop.submitDraft();
+        assertTrue(error.contains("Latte"));
+        assertEquals(0, shop.getOrders().size());
+    }
+
+    @Test
+    void submitGivesNumbersAndLocksPrices() {
+        Shop shop = makeOrderingShop();
+        shop.addLine("Latte", "Meow", "", names(), 2);
+        assertEquals("", shop.submitDraft());
+        Order first = shop.getLatestOrder();
+        assertEquals(1001, first.getNumber());
+        assertFalse(first.isDraft());
+        assertEquals(0, shop.getDraft().getLineCount());
+
+        shop.changeItemPrice("Latte", 500);
+        assertEquals(800, first.getTotal());
+
+        shop.addLine("Latte", "Meow", "", names(), 1);
+        assertEquals("", shop.submitDraft());
+        assertEquals(1002, shop.getLatestOrder().getNumber());
     }
 }

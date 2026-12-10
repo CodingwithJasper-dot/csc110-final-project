@@ -24,9 +24,9 @@
   |---|---|---|
   | Cat | Meow +$0, Meowtastic +$0.50, Meowgantic +$1.00 | Coffee, Energy & Refreshers, Holiday Hot Cocoa |
   | Boba | Meow Pop +$0, Meow BOOM! +$1.00 | Boba |
-  | Bakery | Mew +$0, Meooww +$1, MRRRR +$2 | Bakery |
+  | Bakery | Mew +$0, Meooww +$1, MRRRR +$2 | not used in the sample menu (D30); staff can still pick it |
   | Bowl | Mew +$0, Meooww +$1, MRRRR +$2, Mew Family +$4 | Fruit Bowls |
-  | None | one size, base price | Hot Chocolate Bomb |
+  | None | one size, base price | Hot Chocolate Bomb, all Bakery items (D30) |
 - **Line price (D4):** (base price + size upcharge + add-on prices) × quantity. Add-ons have one flat price.
   Example: 2 Meowgantic Meottes ($4.00) with oat milk ($0.75) = (4.00 + 1.00 + 0.75) × 2 = **$11.50**.
 - **Invalid combination (D3, D10):** the size must be in the item's size set. Each menu item lists its allowed
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | Coffee | Meotte $4.00, Meowpuccino $4.00, Meowcha $4.50, Meowcano $3.00 | Cat | Oat Milk $0.75, Extra Shot $1.00, Vanilla Syrup $0.50 |
 | Energy & Refreshers | Berry Blast Energy, Citrus Zing Energy, Strawberry Lemonade Refresher, Mango Dragonfruit Refresher (all $6.99) | Cat | none |
-| Bakery | Cinnamon Swirl Muffin $3.50, Blueberry Muffin $3.50, Banana Muffin $3.50, Muffin Top $1.50, Mini Cake $2.00, Cookie $1.00, Donut $2.00 | Bakery | none |
+| Bakery | Cinnamon Swirl Muffin $3.50, Blueberry Muffin $3.50, Banana Muffin $3.50, Muffin Top $1.50, Mini Cake $2.00, Cookie $1.00, Donut $2.00 (all one size, D30) | None | none |
 | Fruit Bowls | Mixed Fruit Bowl $3.00 ($3 / $4 / $5 / $7) | Bowl | none |
 | Boba | Classic Milk Tea, Taro Milk Tea, Brown Sugar Milk Tea, Matcha Milk Tea, Mango Green Tea, Build your Meow Pop (all $6.99) | Boba | Popping boba $0.75 each: Strawberry, Mango, Lychee, Passion Fruit, Blueberry |
 | Holiday (Nov–Feb) | Holiday Hot Cocoa $3.50 | Cat | Toppings $0.50 each: Marshmallows, Cinnamon, Candy Cane Stick, Chocolate Chips, Powdered Sugar |
@@ -64,8 +64,8 @@
 - [x] **F2 Order builder:** add a line (item, size, add-ons, quantity, and a base for Build your Meow Pop), edit a line, remove a line,
       see line prices and order total update
 - [x] **F3 Price rules:** size upcharge, add-ons, quantity, order total
-- [ ] **F4 Validation:** all the rules and limits above, each with a clear message
-- [ ] **F5 Submit order:** lock agreed prices, give a number, block edits and a second submit
+- [x] **F4 Validation:** all the rules and limits above, each with a clear message
+- [x] **F5 Submit order:** lock agreed prices, give a number, block edits and a second submit
 - [ ] **F6 Order queue:** list submitted orders, advance status one step, filter by status, find by number
 - [ ] **F7 Receipt:** order number, status, each line (item, size, add-ons, quantity, price), total
 - [ ] **F8 Sales summary:** READY order count and sales total
@@ -110,7 +110,7 @@
 | 5 | Customer: add a second line, 1 Blueberry Muffin; then change the meotte quantity to 1 | Total updates after each change | ☐ |
 | 6 | Customer: set quantity to 0, or to 21 | Error: quantity must be 1–20 | ☐ |
 | 7 | Customer: add Marshmallows to a Meotte (not allowed) | Error: that add-on isn't allowed on this item | ☐ |
-| 8 | Customer: order a Banana Muffin in Meowgantic, or a Cookie in Mew Family, or a Meotte in Meow BOOM! | Error: that size isn't offered for this item | ☐ |
+| 8 | Customer: order a Banana Muffin in Meowgantic, or a Cookie in Mew, or a Meotte in Meow BOOM! | Error: that size isn't offered for this item | ☐ |
 | 8b | Customer: 1 Meow BOOM! Taro Milk Tea + Mango and Lychee popping boba; 1 Mew Family Mixed Fruit Bowl | $7.99 + $1.50 = $9.49; bowl $7.00 | ☐ |
 | 8c | Customer: Holiday Hot Cocoa (Meow) + Marshmallows + Candy Cane Stick | $3.50 + $1.00 = $4.50 | ☐ |
 | 8e | Customer: pick Build your Meow Pop; choose Tea → Green, Meow Pop, + Lychee. Then try adding it with no base | $6.99 + $0.75 = $7.74, line says "Green Tea". No base: error "pick a base for your Meow Pop" | ☐ |

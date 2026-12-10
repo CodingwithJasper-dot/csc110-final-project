@@ -2,12 +2,15 @@ import java.util.ArrayList;
 
 // One row of an order: which menu item, which size, which base (Meow Pop only), which add-ons,
 // and how many. Works out its own price: (base price + size upcharge + add-ons) x quantity (D4).
+// At submit the price is locked, so later menu price changes don't change it (D7).
 public class OrderLine {
     private MenuItem item;
     private String size;
     private String base;
     private ArrayList<AddOn> addOns;
     private int quantity;
+    private int agreedLinePrice;
+    private boolean locked;
 
     // base is "" for every item except Build your Meow Pop.
     public OrderLine(MenuItem item, String size, String base, ArrayList<AddOn> addOns, int quantity) {
@@ -47,8 +50,18 @@ public class OrderLine {
         return price;
     }
 
+    // Before submit: today's menu prices. After submit: the price agreed at submit.
     public int getLinePrice() {
+        if (locked) {
+            return agreedLinePrice;
+        }
         return getUnitPrice() * quantity;
+    }
+
+    // Called once, when the order is submitted: remembers today's price for good.
+    public void lockPrice() {
+        agreedLinePrice = getLinePrice();
+        locked = true;
     }
 
     // e.g. "2 x Meowgantic Meotte (Latte) + Oat Milk — $11.50" or "1 x Meow Pop Build your Meow Pop (Green Tea) — $6.99".

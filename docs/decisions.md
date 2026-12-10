@@ -149,3 +149,13 @@ Bowl (Small +$0, Medium +$1, Large +$2, Family +$4), None (one size at base pric
 **Decided:** The Customer tab has no "Build a line" form. Clicking a menu item opens a pop-up (`ItemDialog`) for its size (hidden for one-size items), base (Meow Pop only), add-ons and quantity. After "Add to order" the app asks "Add another item" or "Continue to checkout". Clicking a line in the order reopens the pop-up with Update and Remove. In the pop-up the item itself can't change, so to swap items the customer removes the line and adds the new item (this narrows D26 in the UI; `Shop.editLine` still accepts any change). Until F5, checkout only retitles the order box "Checkout: please check your order"; F5 adds the real Submit there. Jasper's design, Dec 9; add-ons and base kept in the pop-up because the requirements need them.
 **Why:** Feels like ordering at a real kiosk: pick, choose, then decide what's next. The menu board gets the space.
 **Other options:** Keep the form beside the menu; a separate checkout screen.
+
+## D29: Fold F4 Validation into F5 Submit; "Back to menu" at checkout
+**Decided:** The line rules for F4 were already built into `Shop.checkLine` during F1–F2, so F4 only added tests (wrong size, unavailable item) and was built together with F5. The two submit rules (no empty order, no unavailable item) live in `Shop.submitDraft`. At checkout the order box shows **Submit order** and **← Back to menu (add more items)**. Going back keeps every line on the ticket. The menu stays on screen during checkout. After a submit, the customer sees their order number and gets a fresh, empty order, so the submitted order can't be edited or submitted again. Jasper's choice, Dec 9.
+**Why:** No point in a separate F4 step when the code already existed. Customers often remember one more item at checkout.
+**Other options:** Keep F4 as its own step; hide the menu during checkout.
+
+## D30: Bakery items are one size
+**Decided:** Every Bakery item (the three muffins, Muffin Top, Mini Cake, Cookie, Donut) uses the **None** size set (one size, base price). Only the sample data changed; no code. The Bakery size set (Mew / Meooww / MRRRR) stays in `SizeSet` so staff can still pick it for a new item. Jasper's choice, Dec 9 (first muffins only, then all bakery items).
+**Why:** Baked goods come in one size, so a size choice for them is confusing.
+**Other options:** Keep the Bakery sizes; remove the Bakery size set from the code (more changes, and staff lose the option).

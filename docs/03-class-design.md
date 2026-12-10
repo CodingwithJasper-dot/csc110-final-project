@@ -202,7 +202,7 @@ Only Build your Meow Pop has it set. `Shop.checkLine` rejects a line for a `need
 **CSC110 concepts shown:** `String` arrays, `if/else`, static helper methods, building a `String`.
 
 ### `Order` — model
-**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text. (Built so far, F2: the lines, `getLines()`, line methods and `getTotal`. Number, status, submit and receipt come in F5–F7.)
+**Responsibility:** A group of order lines with a number, a status, and a total. Knows its status steps (D5) and builds its receipt text. (Built so far, F2–F5: the lines, line methods, `getTotal`, number, status, `isDraft` and `submit`. `getNextStatus`, `advanceStatus` and the receipt come in F6–F7; the loading constructor in F9.)
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|

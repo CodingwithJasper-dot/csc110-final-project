@@ -21,13 +21,13 @@ ITEM|Berry Blast Energy|699|Cat|Energy & Refreshers|true|false|false||
 ITEM|Citrus Zing Energy|699|Cat|Energy & Refreshers|true|false|false||
 ITEM|Strawberry Lemonade Refresher|699|Cat|Energy & Refreshers|true|false|false||
 ITEM|Mango Dragonfruit Refresher|699|Cat|Energy & Refreshers|true|false|false||
-ITEM|Cinnamon Swirl Muffin|350|Bakery|Bakery|true|false|false||
-ITEM|Blueberry Muffin|350|Bakery|Bakery|true|false|false||
-ITEM|Banana Muffin|350|Bakery|Bakery|true|false|false||
-ITEM|Muffin Top|150|Bakery|Bakery|true|false|false||
-ITEM|Mini Cake|200|Bakery|Bakery|true|false|false||
-ITEM|Cookie|100|Bakery|Bakery|true|false|false||
-ITEM|Donut|200|Bakery|Bakery|true|false|false||
+ITEM|Cinnamon Swirl Muffin|350|None|Bakery|true|false|false||
+ITEM|Blueberry Muffin|350|None|Bakery|true|false|false||
+ITEM|Banana Muffin|350|None|Bakery|true|false|false||
+ITEM|Muffin Top|150|None|Bakery|true|false|false||
+ITEM|Mini Cake|200|None|Bakery|true|false|false||
+ITEM|Cookie|100|None|Bakery|true|false|false||
+ITEM|Donut|200|None|Bakery|true|false|false||
 ITEM|Mixed Fruit Bowl|300|Bowl|Fruit Bowls|true|false|false||
 ITEM|Classic Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
 ITEM|Taro Milk Tea|699|Boba|Boba|true|false|false||Strawberry,Mango,Lychee,Passion Fruit,Blueberry
