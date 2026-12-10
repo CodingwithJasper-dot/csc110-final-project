@@ -115,6 +115,9 @@ public class OrderQueuePanel extends JPanel {
         JButton receiptButton = Theme.button("Show receipt");
         receiptButton.addActionListener(e -> receiptClicked());
         bar.add(receiptButton);
+        JButton salesButton = Theme.button("Sales summary");
+        salesButton.addActionListener(e -> salesClicked());
+        bar.add(salesButton);
         bar.add(messageLabel);
         return bar;
     }
@@ -153,6 +156,14 @@ public class OrderQueuePanel extends JPanel {
         messageLabel.setText(" ");
         JOptionPane.showMessageDialog(this, Theme.receipt(selected.getReceiptText()),
                 "Receipt for order " + selected.getNumber(), JOptionPane.PLAIN_MESSAGE);
+    }
+
+    // Shows the completed (READY) order count and sales total in a pop-up.
+    private void salesClicked() {
+        messageLabel.setText(" ");
+        String summary = "Completed (READY) orders: " + shop.getReadyCount() + "\n"
+                + "Sales total: " + Money.format(shop.getSalesTotal());
+        JOptionPane.showMessageDialog(this, summary, "Sales summary", JOptionPane.INFORMATION_MESSAGE);
     }
 
     // Shows all orders and selects the one with the typed number.

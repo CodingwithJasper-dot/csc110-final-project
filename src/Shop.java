@@ -323,6 +323,23 @@ public class Shop {
         return matches;
     }
 
+    // ---------- Sales summary (F8) ----------
+
+    // How many orders are READY (completed). Only reads the list, so asking twice never changes it.
+    public int getReadyCount() {
+        return getOrdersWithStatus(Order.READY).size();
+    }
+
+    // The agreed totals of all READY orders added up, in cents. Each order is in the list once,
+    // so each is counted once.
+    public int getSalesTotal() {
+        int total = 0;
+        for (Order order : getOrdersWithStatus(Order.READY)) {
+            total = total + order.getTotal();
+        }
+        return total;
+    }
+
     // Builds the line once checkLine has said it is OK.
     private OrderLine makeLine(String itemName, String size, String base, ArrayList<String> addOnNames, int quantity) {
         ArrayList<AddOn> addOnList = new ArrayList<AddOn>();

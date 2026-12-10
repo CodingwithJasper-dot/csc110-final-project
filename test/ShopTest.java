@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 
 // Tests for the rules in Shop: menu setup (F1), order lines (F2, F4), submitting an order (F5)
-// and the order queue (F6).
+// the order queue (F6) and the sales summary (F8).
 public class ShopTest {
 
     @Test
@@ -219,5 +219,35 @@ public class ShopTest {
         assertEquals(first, submitted.get(0).getNumber());
         assertEquals(third, submitted.get(1).getNumber());
         assertEquals(1, shop.getOrdersWithStatus(Order.PREPARING).size());
+    }
+
+    // ---------- Sales summary (F8) ----------
+
+    @Test
+    void salesCountOnlyReadyOrders() {
+        Shop shop = makeOrderingShop();
+        int first = submitLatteOrder(shop);
+        int second = submitLatteOrder(shop);
+        int third = submitLatteOrder(shop);
+        shop.advanceOrder(first);
+        shop.advanceOrder(first);
+        shop.advanceOrder(second);
+        shop.advanceOrder(second);
+        shop.advanceOrder(third);
+        assertEquals(2, shop.getReadyCount());
+        int expected = shop.findOrder(first).getTotal() + shop.findOrder(second).getTotal();
+        assertEquals(expected, shop.getSalesTotal());
+    }
+
+    @Test
+    void viewingSalesTwiceDoesNotDoubleCount() {
+        Shop shop = makeOrderingShop();
+        int number = submitLatteOrder(shop);
+        shop.advanceOrder(number);
+        shop.advanceOrder(number);
+        int firstLook = shop.getSalesTotal();
+        assertEquals(firstLook, shop.getSalesTotal());
+        assertEquals(1, shop.getReadyCount());
+        assertEquals(1, shop.getReadyCount());
     }
 }

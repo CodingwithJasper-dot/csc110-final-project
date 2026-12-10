@@ -68,7 +68,7 @@
 - [x] **F5 Submit order:** lock agreed prices, give a number, block edits and a second submit
 - [x] **F6 Order queue:** list submitted orders, advance status one step, filter by status, find by number
 - [x] **F7 Receipt:** order number, status, each line (item, size, add-ons, quantity, price), total
-- [ ] **F8 Sales summary:** READY order count and sales total
+- [x] **F8 Sales summary:** READY order count and sales total
 - [ ] **F9 Save/load:** menu, add-ons, orders, lines, agreed prices, statuses, customer names (D31), next order number,
       plus a sample data file in `data/`
 ### Should (makes it good)
@@ -123,6 +123,6 @@
 | 13 | Staff: advance order 1001 three times | SUBMITTED → PREPARING → READY. A READY order can't advance further | ☐ |
 | 14 | Staff: filter by PREPARING; find order 1001; find order 9999 | Filter shows only PREPARING orders. 1001 is found. 9999 gives "no order with that number" | ☐ |
 | 15 | Staff: open order 1001's receipt | Shows number, status, each line with size/add-ons/qty/price, and total | ☐ |
-| 16 | Move two orders to READY, leave one PREPARING; open the sales summary | Count = 2, total = those two orders' totals only. Viewing it twice doesn't double anything | ☐ |
+| 16 | Move two orders to READY, leave one PREPARING; open the sales summary | Count = 2, total = those two orders' totals only. Viewing it twice doesn't double anything | ✅ |
 | 17 | Close the app and reopen it; submit a new order | Menu, orders, prices, statuses all back. New order gets the next number (not reused) | ☐ |
 | 18 | Fresh download: run `bash run.sh` | App opens with the sample menu and sample orders | ☐ |

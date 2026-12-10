@@ -123,3 +123,14 @@ You'll use these in your write-up and slides. Template:
   `agreedLinePrice` and sets `locked`, and from then on `getLinePrice()` returns the saved price, so raising a menu price
   later doesn't change an old receipt. One `getReceiptText()` method feeds both screens, so they always match.
 - **Next:** F8 sales summary, F9 save/load, then F10 pickup counter.
+
+## 2026-12-09 — F8 Sales summary
+- **Goal:** Staff can see how many orders are completed (READY) and the sales total, each order counted once.
+- **What I asked for:** F8 as planned: a Sales summary button in the staff Order Queue.
+- **How I steered / corrected Claude:** I approved Claude's plan as written. Claude found an old failing test
+  (the sample menu has 25 items since I added Candy Couture; the test still said 24) and updated it.
+  I ran the app myself and checked manual test #16: count 2, total matched, same on the second click.
+- **What I learned:** `getSalesTotal()` can't double count because `total` is a local variable that starts
+  at 0 on every call, and the method only reads the orders. If the total were a field that grew on each
+  click, it would double.
+- **Next:** F9 save/load, then F10 pickup counter.
